@@ -1,0 +1,58 @@
+# Twice a day: download the city's records, check them, rebuild the site, put it online.
+name: Daily update
+on:
+  schedule:
+    - cron: '23 13 * * *' # morning in New York
+    - cron: '41 21 * * *' # again later, in case the city was late
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['data/weekly/**', '**.md']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  issues: write
+concurrency:
+  group: site
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unpack an uploaded copy of the site, if there is one
+        run: |
+          if ls ./*.zip >/dev/null 2>&1; then
+            for f in ./*.zip; do unzip -qo "$f" -x '.github/*'; done
+            rm ./*.zip
+            sh bot/save.sh "Unpack the site"
+          fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - id: pages
+        uses: actions/configure-pages@v6
+      - run: node --test tests/*.test.mjs
+      - run: node --max-old-space-size=6000 bot/run.mjs
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - run: sh bot/save.sh "Add weekly report"
+      - run: node bot/after.mjs
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+      - if: always()
+        run: sh bot/report.sh ${{ job.status }}

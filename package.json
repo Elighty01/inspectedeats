@@ -1,0 +1,12 @@
+{
+  "name": "inspected-eats",
+  "private": true,
+  "type": "module",
+  "description": "New York City restaurant inspections in plain English, rebuilt every day by a bot.",
+  "scripts": {
+    "update": "node --max-old-space-size=6000 bot/run.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "preview": "node tests/serve.mjs dist 8080 /"
+  },
+  "engines": { "node": ">=22" }
+}

@@ -1,0 +1,79 @@
+// The daily job: download, check, work out the grades, build the site.
+//   node bot/run.mjs
+// If anything looks wrong it stops with an error, and the site that is
+// already online stays as it is.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fetchAll, getJson } from './fetch.mjs';
+import { buildModel } from './model.mjs';
+import { check, BadData } from './checks.mjs';
+import { updateWeekly } from './weekly.mjs';
+import { leadsCsv, leadRows } from './leads.mjs';
+import { build } from '../site/build.mjs';
+import { num, plural, addDays } from '../site/shared/format.mjs';
+import settings from '../settings.mjs';
+
+const root = path.resolve(import.meta.dirname, '..');
+const env = process.env;
+const siteUrl = (env.SITE_URL || 'http://localhost:8080/').replace(/\/*$/, '/');
+const outDir = path.join(root, 'dist');
+const workDir = path.join(root, 'work');
+const today = env.TODAY || new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+
+const notes = [];
+const say = (line) => { console.log(line); notes.push(line.trim()); };
+
+async function published(file) {
+  if (/localhost|127\.0\.0\.1/.test(siteUrl)) return null;
+  try { return await getJson(`${siteUrl}${file}`, { tries: 2, pause: 1500, log: () => {} }); } catch { return null; }
+}
+
+async function main() {
+  say(`Daily update for ${today}`);
+  const data = env.DATA_FILE ? JSON.parse(fs.readFileSync(env.DATA_FILE, 'utf8')) : await fetchAll({ token: env.SOCRATA_APP_TOKEN, log: say });
+  const zipNames = JSON.parse(fs.readFileSync(path.join(root, 'data/zip-names.json'), 'utf8'));
+
+  const model = buildModel({ ...data, zipNames, today, readyMadePages: settings.readyMadePages });
+  const t = model.totals;
+  say(`Restaurants: ${num(t.inspected)} inspected, ${num(t.waiting)} waiting for a first visit. Windows: ${num(t.window.A)} A, ${num(t.window.B)} B, ${num(t.window.C)} C, ${num(t.window.P)} pending, ${num(t.window.X)} closed.`);
+
+  const before = await published('data/site.json');
+  for (const w of check(data, model, before, today)) { say(`Warning: ${w}`); if (env.GITHUB_ACTIONS) console.log(`::warning::${w}`); }
+
+  const unknown = Object.values(model.codeInfo).filter((c) => c.r >= 80 && c.o).map((c) => c.c);
+  if (unknown.length) say(`Shown in the city's own words: codes ${unknown.join(', ')}`);
+
+  const weeks = updateWeekly(model, path.join(root, 'data/weekly'), { log: say });
+  const built = build({ model, weeks, settings, siteUrl, outDir, zipNames, repo: env.GITHUB_REPOSITORY || '', log: say });
+
+  // What is new since the version that is online now. Sent out after the new one is live.
+  const key = (c) => `${c.p.id}-${c.d}`;
+  const seen = await published('data/closures.json');
+  fs.writeFileSync(path.join(outDir, 'data/closures.json'), JSON.stringify(model.closures.map(key)));
+  const link = (p) => `${siteUrl}${p.page ? `r/${p.slug}-${p.id}/` : `r/?id=${p.id}`}`;
+  const fresh = seen ? model.closures.filter((c) => !seen.includes(key(c)) && c.d >= addDays(model.through, -30)) : [];
+  const lead = leadRows(model);
+  fs.mkdirSync(workDir, { recursive: true });
+  fs.writeFileSync(path.join(workDir, 'pest-leads.csv'), leadsCsv(lead, link));
+  fs.writeFileSync(path.join(workDir, 'news.json'), JSON.stringify({
+    siteUrl, today, through: model.through, hidden: built.hidden, notes,
+    closures: fresh.map((c) => ({ name: c.p.name, addr: c.p.addr, boro: c.p.boro, d: c.d, found: [...new Set(c.codes.map((x) => model.codeInfo[x].s))].slice(0, 3), url: link(c.p) })),
+    week: weeks[0] ? { to: weeks[0].to, from: weeks[0].from, closures: weeks[0].closures.length, url: `${siteUrl}weekly/${weeks[0].to}/`, isNew: !!before && before.week !== weeks[0].to } : null,
+    leads: { from: addDays(model.through, -6), to: model.through, count: lead.length },
+    changed: before ? model.places.filter((p) => p.indexed && p.lastDay >= before.through).map(link).slice(0, 5000) : [],
+  }));
+  const site = path.join(outDir, 'data/site.json');
+  fs.writeFileSync(site, JSON.stringify({ ...JSON.parse(fs.readFileSync(site, 'utf8')), week: weeks[0]?.to || '' }));
+
+  say(`${plural(model.closures.filter((c) => c.d >= addDays(model.through, -6)).length, 'closure')} in the latest week, ${plural(fresh.length, 'new closure')} since the last update, ${plural(lead.length, 'pest lead')}.`);
+  if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `### Daily update\n\n${notes.map((n) => `- ${n}`).join('\n')}\n`);
+}
+
+main().catch((e) => {
+  const why = e instanceof BadData ? `Stopped because the data looks wrong. ${e.message}` : `Stopped by an error: ${e.stack || e.message}`;
+  console.error(why);
+  if (env.GITHUB_ACTIONS) console.log(`::error::${why.split('\n')[0]}`);
+  fs.mkdirSync(workDir, { recursive: true });
+  fs.writeFileSync(path.join(workDir, 'problem.txt'), why.split('\n').slice(0, 6).join('\n'));
+  process.exit(1);
+});

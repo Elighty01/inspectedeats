@@ -27,6 +27,10 @@ Everything you may want to change is in [`settings.mjs`](settings.mjs), with a n
 | Price and payment link for the leads list | `leads` |
 | Google Search Console | `googleSiteVerification` |
 
+## Updating the code
+
+Upload a zip of the new version with *Add file* > *Upload files*. There is no need to unpack it: the job does that, deletes the zip, and rebuilds the site.
+
 ## Telegram alerts and the leads list
 
 1. In Telegram, message **@BotFather**, send `/newbot`, and copy the token it gives you.

@@ -157,7 +157,7 @@ export function placeView(p, { base, codes, today, through, report }) {
 <h1>${esc(p.n)}</h1>
 <p class="where">${p.a ? `${esc(p.a)}, ` : ''}${boro.name}${p.z ? ` ${p.z}` : ''}${p.c ? `<br>${esc(p.c)}` : ''}</p>
 <p class="verdict">${verdict(p, today)}</p>
-</div><div class="scenebox">${storefront({ sign: p.n, g, points: k ? k[2] : null, r: k ? range(k[2]) : '', items: ordered.slice(0, 3).map((c) => info(c).s), more: Math.max(0, ordered.length - 3) })}
+</div><div class="scenebox">${storefront({ sign: p.n, g, points: k ? k[2] : null, r: k ? range(k[2]) : '', items: ordered.slice(0, 3).map((c) => info(c).s), more: Math.max(0, ordered.length - 3), none: k?.[2] ? 'The city lists no details' : undefined })}
 <div class="facts2"><div><strong>In the window</strong><p>${card}${w[1] ? `${g === 'X' ? '' : ' since'} ${fmtDate(w[1], true)}` : ''}</p></div><div><strong>In the kitchen</strong><p>${k ? `${pts(k[2])}, inspected ${fmtDate(k[0], true)}` : 'Waiting for a first full inspection'}</p></div></div></div><div class="more-say"><p class="why">${explain(p, today)}</p>
 <p class="acts"><button type="button" class="btn" data-watch="${p.i}" data-d="${p.h[0]?.[0] || ''}" data-name="${esc(p.n)}">${icon(base, 'saved')}<span>Add to watchlist</span></button> <button type="button" class="btn plain" data-share>${icon(base, 'share')}<span>Share</span></button></p>
 </div></div>`;
@@ -165,7 +165,7 @@ export function placeView(p, { base, codes, today, through, report }) {
   const shutThen = kv && (kv[4] === 'X' || kv[4] === 'Y');
   const later = k ? p.h.filter((h) => h[0] > k[0] && (h[4] === 'O' || h[4] === 'Y')) : [];
   const found = k ? `<section class="found"><h2>What the inspector found on ${fmtDate(k[0])}</h2>
-<p>${vs.length ? `${plural(vs.length, 'violation')}, ${crit.length ? `${crit.length === vs.length ? 'all' : crit.length} critical` : 'none critical'}, for a total of ${pts(k[2])}.` : 'No violations were recorded.'}${shutThen ? ' The restaurant was ordered closed that day.' : ''}${later.length && later[0][4] === 'O' ? ` It was allowed to reopen on ${fmtDate(later[0][0])}.` : ''}</p>
+<p>${vs.length ? `${plural(vs.length, 'violation')}, ${crit.length ? `${crit.length === vs.length ? 'all' : crit.length} critical` : 'none critical'}, for a total of ${pts(k[2])}.` : k[2] ? 'The city’s record gives the points, but not what they were for.' : 'No violations were recorded.'}${shutThen ? ' The restaurant was ordered closed that day.' : ''}${later.length && later[0][4] === 'O' ? ` It was allowed to reopen on ${fmtDate(later[0][0])}.` : ''}</p>
 ${ordered.length ? `<ul class="vio">${ordered.map((c) => violation(c, info(c), base)).join('')}</ul>` : ''}</section>` : '';
 
   const repeats = p.r?.length ? `<section><h2>Problems that keep coming back</h2><ul class="reps">${p.r.map(([c, n, bits]) => `<li><span>${esc(info(c).t)}</span><span class="bits" aria-hidden="true">${[...bits].map((b) => `<i${b === '1' ? ' class="on"' : ''}></i>`).join('')}</span><span class="small">${n} of the last ${bits.length} visits</span></li>`).join('')}</ul></section>` : '';
@@ -196,7 +196,7 @@ export function placeMeta(p, codes) {
   const top = vs.slice(0, 3).map((c) => lower(codes[c]?.s || ''));
   const title = `${p.n} health inspection, ${boro}: ${w[0] === 'X' ? 'closed by order' : k ? `${pts(k[2])}, ${WINDOW[w[0]].toLowerCase().replace(/grade ([abc])$/, (_, l) => 'grade ' + l.toUpperCase())}` : WINDOW[w[0]].toLowerCase()}`;
   const desc = k
-    ? `${p.n}, ${p.a ? `${p.a}, ` : ''}${boro}. Latest inspection ${fmtDate(k[0], true)}: ${pts(k[2])}${top.length ? `, including ${list(top)}` : ', no violations'}. See the full history and what the window grade means.`
+    ? `${p.n}, ${p.a ? `${p.a}, ` : ''}${boro}. Latest inspection ${fmtDate(k[0], true)}: ${pts(k[2])}${top.length ? `, including ${list(top)}` : k[2] ? '' : ', no violations'}. See the full history and what the window grade means.`
     : `${p.n}, ${p.a ? `${p.a}, ` : ''}${boro}. New York City inspection record and grade status.`;
   return { title, desc };
 }

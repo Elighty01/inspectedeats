@@ -31,7 +31,11 @@ Everything you may want to change is in [`settings.mjs`](settings.mjs), with a n
 
 ## Updating the code
 
-Upload a zip of the new version with *Add file* > *Upload files*. There is no need to unpack it: the job does that, deletes the zip, and rebuilds the site.
+Upload a zip of the new version with *Add file* > *Upload files*. There is no need to unpack it: the job installs it, tests it, deletes the zip, and rebuilds the site.
+
+Your `settings.mjs` and your weekly reports are always kept. If the new version fails its tests, nothing is saved, the site stays as it was, and an issue tells you. Delete the zip to go on with the version you had.
+
+One thing a zip can't update is the daily job itself (`.github/workflows/daily.yml`), because GitHub doesn't let a job change itself. The job warns you when that file differs.
 
 ## Telegram alerts and the leads list
 

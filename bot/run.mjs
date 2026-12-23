@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fetchAll, getJson } from './fetch.mjs';
 import { buildModel } from './model.mjs';
 import { check, BadData } from './checks.mjs';
+import { audit } from './audit.mjs';
 import { updateWeekly } from './weekly.mjs';
 import { leadsCsv, leadRows } from './leads.mjs';
 import { build } from '../site/build.mjs';
@@ -22,6 +23,7 @@ const today = env.TODAY || new Intl.DateTimeFormat('en-CA', { timeZone: 'America
 
 const notes = [];
 const say = (line) => { console.log(line); notes.push(line.trim()); };
+const warn = (line) => { say(`Warning: ${line}`); if (env.GITHUB_ACTIONS) console.log(`::warning::${line}`); };
 
 async function published(file) {
   if (/localhost|127\.0\.0\.1/.test(siteUrl)) return null;
@@ -38,7 +40,7 @@ async function main() {
   say(`Restaurants: ${num(t.inspected)} inspected, ${num(t.waiting)} waiting for a first visit. Windows: ${num(t.window.A)} A, ${num(t.window.B)} B, ${num(t.window.C)} C, ${num(t.window.P)} pending, ${num(t.window.X)} closed.`);
 
   const before = await published('data/site.json');
-  for (const w of check(data, model, before, today)) { say(`Warning: ${w}`); if (env.GITHUB_ACTIONS) console.log(`::warning::${w}`); }
+  check(data, model, before, today).forEach(warn);
 
   const unknown = Object.values(model.codeInfo).filter((c) => c.r >= 80 && c.o).map((c) => c.c);
   if (unknown.length) say(`Shown in the city's own words: codes ${unknown.join(', ')}`);
@@ -66,6 +68,7 @@ async function main() {
   fs.writeFileSync(site, JSON.stringify({ ...JSON.parse(fs.readFileSync(site, 'utf8')), week: weeks[0]?.to || '' }));
 
   say(`${plural(model.closures.filter((c) => c.d >= addDays(model.through, -6)).length, 'closure')} in the latest week, ${plural(fresh.length, 'new closure')} since the last update, ${plural(lead.length, 'pest lead')}.`);
+  await audit({ out: outDir, base: built.base, model, token: env.SOCRATA_APP_TOKEN, online: !env.DATA_FILE, log: say, warn });
   if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `### Daily update\n\n${notes.map((n) => `- ${n}`).join('\n')}\n`);
 }
 

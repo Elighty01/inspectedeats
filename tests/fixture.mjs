@@ -46,6 +46,12 @@ export function fixture() {
     ...place('CLEAN PLATE BISTRO', [['2025-11-01', FIRST, 5, 'A', ['10F']], ['2026-12-15', FIRST, 0, 'A', []]], { latitude: '40.7150', longitude: '-73.9570' }),
     ...place('NO RATS HERE', [['2026-12-14', FIRST, 8, 'A', ['04K*']]], { latitude: '0', longitude: '0', building: undefined, street: undefined }),
     ...place('NO CONTRACT DINER', [['2026-12-16', FIRST, 20, 'N', ['28-06', '99Z']]]),
+    // Combinations found in the live records.
+    ...place('ODD GRADE CAFE', [['2026-09-28', AGAIN, 40, 'B', ['04L', '02G']]]),
+    ...place('LOW BUT UNGRADED', [['2026-05-15', FIRST, 4, 'N', ['10F']]]),
+    ...place('OPEN AGAIN GRILL', [['2025-04-01', FIRST, 9, 'A', ['10F']], ['2026-12-09', REOPEN, 0, 'Z', [], OPEN]]),
+    ...place('TWO FORMS PIZZA', [['2026-10-07', PAPER, null, '', ['99Z'], SHUT], ['2026-10-07', FIRST, 50, '', ['04K', '02G'], SHUT], ['2026-10-12', REOPEN, 2, 'Z', ['10F'], OPEN]]),
+    ...place('RATS THEN MICE', [['2026-12-01', FIRST, 35, 'N', ['04K']], ['2026-12-15', AGAIN, 20, 'Z', ['04L']]]),
   ];
   // Enough ordinary places for area, cuisine and chain pages to appear.
   const boros = [['Manhattan', '10003', 40.7318, -73.9892], ['Bronx', '10458', 40.8627, -73.8881], ['Queens', '11354', 40.7685, -73.8277], ['Staten Island', '10301', 40.6313, -74.0926]];

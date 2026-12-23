@@ -25,7 +25,7 @@ export function home(kit) {
   const week = addDays(m.through, -6);
   const closed = m.closures.filter((c) => c.d >= week);
   const ac = m.stillA.filter((p) => p.win.g === 'A' && p.k.s >= 28);
-  const pestCount = (kind) => m.pests.filter((x) => x.kinds.includes(kind)).length;
+  const pestCount = (kind) => m.pestsBy[kind].length;
   const top = Math.max(...PEST_PAGES.map((p) => pestCount(p.slug)), 1);
   const best = nearPerfect(m).sort((a, b) => (a.k.d < b.k.d ? 1 : a.k.d > b.k.d ? -1 : a.k.s - b.k.s));
   const round = Math.floor(t.inspected / 1000) * 1000;
@@ -103,11 +103,11 @@ export function pests(kit) {
     desc: `${plural(m.pests.length, 'New York City restaurant')} cited for pests in the last 30 days: rats, mice, roaches and flies, by borough and date.`,
     hero: `${crumbs([])}<h1>Pests found in New York restaurants</h1><p class="lead">Inspectors recorded rats, mice, roaches or flies at ${plural(m.pests.length, 'restaurant')} from ${span}.</p>`,
     body: `<div class="cols wide"><section><h2>Latest citations</h2>${boroughFilter(m.pests.length)}${KEY}${sponsor('pests')}${rows(m.pests.slice(0, 60), { found: names, end })}${ad()}</section>
-<div class="side"><section><h2>By pest</h2>${bars(PEST_PAGES.map((p) => { const n = m.pests.filter((x) => x.kinds.includes(p.slug)).length; return { label: p.name, href: `${base}pests/${p.slug}/`, value: n, text: num(n) }; }).sort((a, b) => b.value - a.value), { max: Math.max(...PEST_PAGES.map((p) => m.pests.filter((x) => x.kinds.includes(p.slug)).length), 1) })}</section>
+<div class="side"><section><h2>By pest</h2>${bars(PEST_PAGES.map((p) => { const n = m.pestsBy[p.slug].length; return { label: p.name, href: `${base}pests/${p.slug}/`, value: n, text: num(n) }; }).sort((a, b) => b.value - a.value), { max: Math.max(...PEST_PAGES.map((p) => m.pestsBy[p.slug].length), 1) })}</section>
 <section><h2>How common is it?</h2><p>${share}% of the city’s restaurants had at least one of these at their latest full inspection.</p>${bars(m.boroughs.map((b) => ({ label: b.name, href: `${base}${b.slug}/`, value: pct(b.stat.pest) })), { max: Math.max(...m.boroughs.map((b) => pct(b.stat.pest))) * 1.1 })}</section></div></div>`,
   };
   const sub = PEST_PAGES.map((p) => {
-    const list = m.pests.filter((x) => x.kinds.includes(p.slug));
+    const list = m.pestsBy[p.slug];
     return {
       path: `pests/${p.slug}/`, og: 'pests', title: `NYC restaurants cited for ${p.name.toLowerCase()}`,
       desc: `New York City restaurants where inspectors recorded ${p.what} in the last 30 days, with dates, scores and window grades.`,

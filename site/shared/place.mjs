@@ -62,17 +62,20 @@ export function explain(p, today) {
   }
   if (g === 'P') {
     if (w[2] == null && x) return `The city ordered this restaurant closed on ${fmtDate(x[0])} and let it reopen on ${fmtDate(x[1])}. “Grade Pending” stays up until a later visit sets the grade.`;
+    if (p.h.some((h) => h[0] === w[1] && h[1][1] === 'O' && 'PZ'.includes(h[3] || '-'))) return `The city let this restaurant reopen on ${fmtDate(w[1])}. “Grade Pending” stays up until a later visit sets the grade.`;
     return `On its return visit this restaurant scored ${pts(w[2] ?? 0)}, which is ${range(w[2] ?? 0)} range. The owner can post “Grade Pending” until a hearing settles the grade.`;
   }
   if (g === 'N') {
     if (!k) return 'This restaurant has not had a full kitchen inspection yet, so there is nothing to grade.';
-    return `This restaurant has no letter grade yet. Its latest visit scored ${pts(k[2])}, and a first visit that scores 14 or more isn’t graded. The city comes back unannounced, and that visit sets the grade.`;
+    if (k[1][1] === 'I' && k[2] >= 14) return `This restaurant has no letter grade yet. Its latest visit scored ${pts(k[2])}, and a first visit that scores 14 or more isn’t graded. The city comes back unannounced, and that visit sets the grade.`;
+    return `This restaurant has no letter grade yet. Its latest visit scored ${pts(k[2])}, which is in the ${range(k[2])} range, but the city’s records don’t show a grade for it.`;
   }
   if (p.gp) {
     if (k[1][1] === 'I') return `The card still says ${g} because the latest visit was a first visit. A first visit that scores 14 or more doesn’t change the card. The city comes back unannounced, and that return visit sets the new grade.`;
     return `The latest visit scored in the ${range(k[2])} range, but the city’s records don’t show a new grade for it yet.`;
   }
   if (k && k[0] === w[1]) {
+    if (range(k[2]) !== g) return `The city’s records give this restaurant ${g === 'A' ? 'an A' : `a ${g}`} for its latest visit, though ${pts(k[2])} is in the ${range(k[2])} range. The city can change points or a grade after a hearing.`;
     const span = { A: '0 to 13', B: '14 to 27', C: '28 or more' }[g];
     return `The card matches the latest inspection. ${pts(k[2])[0].toUpperCase() + pts(k[2]).slice(1)} is in the ${range(k[2])} range (${span}). Fewer points is better.`;
   }

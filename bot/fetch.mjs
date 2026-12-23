@@ -1,7 +1,7 @@
 // Downloads every New York City restaurant inspection record from the city's
 // open data service. No account is needed.
 
-const DATASET = 'https://data.cityofnewyork.us/resource/43nn-pn8j.json';
+export const DATASET = 'https://data.cityofnewyork.us/resource/43nn-pn8j.json';
 const FIELDS = [
   'camis', 'dba', 'boro', 'building', 'street', 'zipcode', 'phone', 'cuisine_description',
   'inspection_date', 'action', 'violation_code', 'violation_description', 'critical_flag', 'score', 'grade',

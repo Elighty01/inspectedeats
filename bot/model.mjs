@@ -55,7 +55,8 @@ export function windowState(visits) {
   let shut = null;
   for (const v of visits) {
     if (isShut(v)) {
-      shut = shut && !shut.re ? { ...shut, last: v.d } : { d: v.d, last: v.d, re: '', c: v.v, s: v.s };
+      if (!shut || shut.re) shut = { d: v.d, last: v.d, re: '', c: v.v, s: v.s };
+      else shut = { ...shut, ...(v.d === shut.d ? join(shut.c, shut.s, v) : {}), last: v.d };
       continue;
     }
     if (shut && !shut.re && (v.a === 'O' || (isKitchen(v) && v.d > shut.last))) {
@@ -68,6 +69,9 @@ export function windowState(visits) {
   }
   return { win: shut && !shut.re ? { g: 'X', d: shut.d, s: shut.s } : win, shut };
 }
+
+/** A closure is sometimes filed under two kinds of visit on the same day. */
+const join = (c, s, v) => ({ c: [...new Set([...c, ...v.v])], s: s == null ? v.s : v.s == null ? s : Math.max(s, v.s) });
 
 const median = (a) => (a.length ? a.sort((x, y) => x - y)[Math.floor(a.length / 2)] : null);
 
@@ -186,7 +190,10 @@ export function buildModel({ rows, zipNames, today, readyMadePages = 16000 }) {
     for (const v of p.visits) {
       if (isShut(v)) {
         if (!open) closures.push((open = { p, d: v.d, last: v.d, re: '', codes: v.v, s: v.s }));
-        else open.last = v.d;
+        else {
+          if (v.d === open.d) { const both = join(open.codes, open.s, v); open.codes = both.c; open.s = both.s; }
+          open.last = v.d;
+        }
       } else if (open && (v.a === 'O' || (isKitchen(v) && v.d > open.last))) { open.re = v.d; open = null; }
       if (v.d >= from30 && isKitchen(v)) {
         const kinds = PESTS.filter((k) => v.v.some((c) => info(c).tag === k));
@@ -261,6 +268,8 @@ export function buildModel({ rows, zipNames, today, readyMadePages = 16000 }) {
     today, through, places, codeInfo, codeUse, visitsYear, visitsByBoro,
     closures: closures.filter((c) => c.d >= from90), allClosures: closures,
     pests: latestPerPlace(pests.sort(newest)),
+    // A restaurant with rats one week and only flies the next still counts for rats.
+    pestsBy: Object.fromEntries(PESTS.map((k) => [k, latestPerPlace(pests.filter((x) => x.kinds.includes(k)).sort(newest))])),
     stillA,
     worst: latestPerPlace([...visits30].sort((a, b) => b.s - a.s || newest(a, b))),
     perfect: places.filter((p) => p.k && p.k.s === 0 && p.k.d >= from30 && p.win.g !== 'X').sort((a, b) => (a.k.d < b.k.d ? 1 : a.k.d > b.k.d ? -1 : a.id - b.id)),

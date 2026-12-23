@@ -1,7 +1,12 @@
 // The city writes everything in capitals: "JOE'S PIZZA", "WEST   79 STREET".
 // These helpers turn that into normal writing.
 
-const SMALL = new Set(['of', 'the', 'and', 'at', 'in', 'on', 'by', 'for', 'a', 'an', 'to', 'de', 'la', 'el', 'las', 'los', 'del', 'du', 'di', 'da', 'y', 'n', 'with', 'or', 'from']);
+const SMALL = new Set(['of', 'the', 'and', 'at', 'in', 'on', 'by', 'for', 'a', 'an', 'to', 'de', 'del', 'du', 'di', 'da', 'y', 'n', 'with', 'or', 'from']);
+// "Panaderia La Estrella", but "Rincon de la Abuela" and "Pollos a la Brasa".
+const ARTICLE = new Set(['el', 'la', 'los', 'las']);
+const LINK = new Set(['de', 'a', 'en', 'con', 'y', 'por', 'para', 'of', 'in', 'and', 'sobre']);
+// Names that break the usual pattern.
+const SPECIAL = [[/\bFay da\b/g, 'Fay Da']];
 const KEEP = new Set(['NYC', 'NY', 'USA', 'US', 'BBQ', 'BK', 'II', 'III', 'IV', 'VI', 'VII', 'VIII', 'IX', 'JFK', 'LGA', 'KFC', 'IHOP', 'TGI', 'NYU', 'CUNY', 'FDR', 'LIC', 'YMCA', 'AMC', 'UN', 'BLT', 'TLC', 'VIP', 'NBA', 'NFL', 'MLB', 'UFC', 'PJ', 'JJ', 'TJ', 'BJ', 'AJ', 'DJ', 'MTA', 'NYPD', 'FDNY', 'UPS', 'HBO', 'CBS', 'NBC', 'ABC', 'IKEA', 'LLC', 'XO', 'AKA', 'DBA', 'YWCA', 'ESPN', 'SVA', 'MSG', 'MOMA', 'BAM']);
 const TITLE = new Set(['ST', 'MR', 'MRS', 'MS', 'DR', 'JR', 'SR', 'MT', 'FT', 'NTH', 'BLVD', 'PKWY', 'HWY', 'SQ', 'CT', 'LN', 'TH', 'ND', 'RD', 'BY', 'MY', 'TRY', 'FLY', 'DRY', 'FRY', 'SKY', 'SHY', 'WHY', 'GYM', 'PH']);
 
@@ -44,12 +49,18 @@ export function clean(text) {
 }
 
 export function titleCase(text) {
-  let first = true;
-  return clean(text).replace(/[^\s\-/&(),."+@#!:;]+/g, (w) => {
-    const out = word(w, first);
-    first = false;
-    return out;
+  let before = null;
+  const out = clean(text).replace(/[^\s\-/&(),."+@#!:;]+/g, (w, at, all) => {
+    const low = w.toLowerCase();
+    // Initials, as in "N.Y." and "J.J."
+    const initial = w.length === 1 && (all[at + 1] === '.' || all[at - 1] === '.');
+    // The first and last words get a capital, and so does one after "/" or "(".
+    const edge = before === null || /[/(:@]$/.test(all.slice(0, at).trimEnd()) || !/[\p{L}\p{N}]/u.test(all.slice(at + w.length));
+    const done = initial ? w.toUpperCase() : ARTICLE.has(low) && !edge && LINK.has(before) ? low : word(w, edge);
+    before = low;
+    return done;
   });
+  return SPECIAL.reduce((s, [from, to]) => s.replace(from, to), out);
 }
 
 const TYPES = 'STREET|AVENUE|ROAD|PLACE|DRIVE|LANE|COURT|TERRACE|BOULEVARD|ST|AVE|RD|PL';

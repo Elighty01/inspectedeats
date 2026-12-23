@@ -7,6 +7,7 @@ import path from 'node:path';
 import { buildModel } from '../bot/model.mjs';
 import { updateWeekly } from '../bot/weekly.mjs';
 import { build } from '../site/build.mjs';
+import { audit, readSite, fromCity, fromPage, sample } from '../bot/audit.mjs';
 import settings from '../settings.mjs';
 import { fixture, TODAY } from './fixture.mjs';
 
@@ -24,28 +25,12 @@ function make(siteUrl, change = {}, pages = 90) {
 }
 const every = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? every(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 
-/** Every link on every page must lead somewhere. */
-export function brokenLinks(out, base) {
-  const bad = new Set();
-  const known = new Map();
-  const there = (p) => {
-    if (!known.has(p)) known.set(p, fs.existsSync(path.join(out, p)) && (fs.statSync(path.join(out, p)).isFile() || fs.existsSync(path.join(out, p, 'index.html'))));
-    return known.get(p);
-  };
-  for (const f of every(out).filter((x) => x.endsWith('.html'))) {
-    const html = fs.readFileSync(f, 'utf8');
-    for (const [, u] of html.matchAll(/(?:href|src|action)="([^"]*)"/g)) {
-      if (/^(https?:|mailto:|tel:|#|data:)/.test(u)) continue;
-      const p = u.replace(/&amp;/g, '&').replace(/[?#].*$/, '');
-      if (!p.startsWith(base) || !there(decodeURIComponent(p.slice(base.length)))) bad.add(`${path.relative(out, f)} -> ${u}`);
-    }
-  }
-  return [...bad];
-}
-
 test('a full site is built, and every link works', () => {
   const s = make('https://me.github.io/site/');
-  assert.deepEqual(brokenLinks(s.out, '/site/'), []);
+  const seen = readSite(s.out, '/site/');
+  assert.ok(seen.pages > 60 && seen.links > 1000);
+  assert.deepEqual(seen.broken, []);
+  assert.deepEqual(seen.slips, []);
   for (const p of ['index.html', '404.html', 'closures/index.html', 'closures/bronx/index.html', 'pests/mice/index.html', 'mismatched-grades/index.html', 'zip/11211/index.html', 'chain/dunkin/index.html', 'violations/index.html', 'weekly/index.html', 'feeds/closures.xml', 'sitemap.xml', 'data/closures-90-days.csv', 'search/index.json', 'geo/index.json', '.nojekyll']) assert.ok(s.has(p), p);
 });
 
@@ -61,7 +46,7 @@ test('the starter address is hidden from Google, a real domain is not', () => {
   assert.doesNotMatch(real.read('index.html'), /noindex/);
   assert.match(real.read('index.html'), /<link rel="canonical" href="https:\/\/inspectedeats\.com\/">/);
   assert.match(real.read('search/index.html'), /noindex/, 'the search tool page stays out of Google');
-  assert.deepEqual(brokenLinks(real.out, '/'), []);
+  assert.deepEqual(readSite(real.out, '/').broken, []);
 });
 
 test('ads, sponsors and business pages appear only when switched on', () => {
@@ -79,7 +64,7 @@ test('ads, sponsors and business pages appear only when switched on', () => {
   assert.doesNotMatch(on.read('index.html'), /javascript:/);
   assert.ok(on.has('for-business/index.html'));
   assert.match(on.read('privacy/index.html'), /Google/);
-  assert.deepEqual(brokenLinks(on.out, '/'), []);
+  assert.deepEqual(readSite(on.out, '/').broken, []);
 });
 
 test('each restaurant page tells the right story', () => {
@@ -92,6 +77,53 @@ test('each restaurant page tells the right story', () => {
   assert.match(page('Clean Plate'), /No violations were recorded/);
   assert.match(page('No Contract'), /has no letter grade yet/);
   assert.match(page('No Contract'), /A brand new rule nobody has explained yet/);
+  assert.match(page('Odd Grade'), /give this restaurant a B for its latest visit, though 40 points is in the C range/);
+  assert.match(page('Low But'), /Its latest visit scored 4 points, which is in the A range, but the city’s records don’t show a grade for it/);
+  assert.match(page('Open Again'), /The city let this restaurant reopen on December 9, 2026/);
+});
+
+test('group pages say what they compare', () => {
+  const s = make('https://inspectedeats.com/');
+  assert.match(s.read('chain/index.html'), /Share of locations in the A range/);
+  assert.match(s.read('cuisine/index.html'), /Share of restaurants in the A range/);
+});
+
+test('finished pages are compared with the city record, and big differences stop the update', async () => {
+  const { rows } = fixture();
+  const s = make('https://inspectedeats.com/', {}, 200);
+  const get = async (url) => { const ids = [...decodeURIComponent(url).matchAll(/'(\d+)'/g)].map((m) => m[1]); return rows.filter((r) => ids.includes(r.camis)); };
+  const run = (opts) => { const said = [], warned = []; return audit({ out: s.out, base: '/', model: s.model, get, size: 200, log: (x) => said.push(x), warn: (x) => warned.push(x), ...opts }).then(() => ({ said, warned })); };
+
+  const fine = await run();
+  assert.deepEqual(fine.warned, []);
+  assert.match(fine.said.join('\n'), /Read [\d,]+ pages and checked [\d,]+ links: no faults/);
+  assert.match(fine.said.join('\n'), /Compared 1\d\d restaurant pages with the city's record: all match/);
+
+  // The service being down is not a reason to hold back good pages.
+  const down = await run({ get: async () => { throw new Error('503'); } });
+  assert.match(down.warned.join(), /could not be compared/);
+
+  // One page with the wrong points is reported. A site full of them is not published.
+  const spoil = (p) => { const f = path.join(s.out, `r/${p.slug}-${p.id}/index.html`); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/(<p class="points [^"]*"><b>)\d+/, '$1' + 99)); };
+  const [first, ...rest] = s.model.places.filter((p) => p.k);
+  spoil(first);
+  const one = await run();
+  assert.equal(one.warned.length, 1);
+  assert.match(one.warned[0], /points is 99 on the page/);
+  rest.slice(0, 30).forEach(spoil);
+  await assert.rejects(run(), /pages differ from the city's record/);
+
+  fs.writeFileSync(path.join(s.out, 'about/index.html'), '<p>Share of undefined</p>' + '<a href="/nope/">x</a><a href="/also-nope/">x</a>');
+  const slip = readSite(s.out, '/');
+  assert.equal(slip.slips.length, 1);
+  assert.match(slip.slips[0], /^about\/index\.html: Share of undefined/);
+  assert.equal(slip.broken.length, 2);
+});
+
+test('the check picks every kind of card', () => {
+  const { model } = make('https://inspectedeats.com/', {}, 200);
+  const kinds = new Set(sample(model.places, 30).map((p) => p.win.g));
+  for (const g of ['A', 'B', 'P', 'N', 'X']) assert.ok(kinds.has(g), g);
 });
 
 test('restaurants without a ready-made page can still be opened', () => {
@@ -101,7 +133,7 @@ test('restaurants without a ready-made page can still be opened', () => {
   const rec = JSON.parse(s.read(`data/r/${p.id % 500}.json`))[p.id];
   assert.equal(rec.n, p.name);
   assert.equal(rec.pg, undefined);
-  assert.deepEqual(brokenLinks(s.out, '/'), []);
+  assert.deepEqual(readSite(s.out, '/').broken, []);
 });
 
 test('sitemaps list only pages worth finding', () => {

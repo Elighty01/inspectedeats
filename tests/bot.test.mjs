@@ -22,6 +22,11 @@ test('names are written the way people write them', () => {
     'CAFE DE LA PAIX': 'Cafe de la Paix', 'TASTE OF TACO/YUMMY CHINA': 'Taste of Taco/Yummy China', 'IHOP': 'IHOP',
     'DUNKIN&#39; &amp; CO': "Dunkin' & Co", '16 HANDLES': '16 Handles', "D'S  PIZZA": "D's Pizza", 'CAFÉ MOGADOR': 'Café Mogador',
     'BAR 7TH': 'Bar 7th', 'ST. MARKS': 'St. Marks',
+    'GREAT N.Y. NOODLETOWN': 'Great N.Y. Noodletown', 'UNITED MINERS S.C. RUDAR': 'United Miners S.C. Rudar', 'J.J. BROWN & CO.': 'J.J. Brown & Co.',
+    'TAQUERIA BY EL PRIETO NYC': 'Taqueria by El Prieto NYC', 'DELI EL CHAPINCITO': 'Deli El Chapincito', 'PANADERIA LA ESTRELLA': 'Panaderia La Estrella',
+    'RINCON DE LA ABUELA': 'Rincon de la Abuela', 'POLLOS A LA BRASA MARIO': 'Pollos a la Brasa Mario', 'TROPICAL TASTE BAKERY AND RESTAURANT': 'Tropical Taste Bakery and Restaurant',
+    'FAY DA BAKERY': 'Fay Da Bakery', 'KOFOO / THE SPOT CAFE': 'Kofoo / The Spot Cafe', 'JOE & THE JUICE': 'Joe & the Juice', 'COME ON IN': 'Come on In',
+    'ROLL-N-ROASTER': 'Roll-n-Roaster',
   };
   for (const [from, to] of Object.entries(cases)) assert.equal(titleCase(from), to);
   assert.equal(repair('CafÃ©'), 'Café');
@@ -119,10 +124,22 @@ test('the model finds gaps, closures, repeats and neighbours', () => {
   assert.equal(by('Back').addr, '12 West 79th Street');
   assert.deepEqual(by('El Toro').repeats[0], { c: '04L', n: 3, bits: '111' });
   assert.equal(by("Gap's").near[0].p.name, 'Clean Plate Bistro');
-  assert.deepEqual(m.closures.map((c) => [c.p.name, c.d, c.re]), [['Shut & Co', '2026-12-17', ''], ['Back Again Café', '2026-12-08', '2026-12-11']]);
+  assert.deepEqual(m.closures.map((c) => [c.p.name, c.d, c.re]), [['Shut & Co', '2026-12-17', ''], ['Back Again Café', '2026-12-08', '2026-12-11'], ['Two Forms Pizza', '2026-10-07', '2026-10-12']]);
   assert.ok(m.stillA.some((p) => p.name === "Gap's Grill"));
   assert.equal(m.through, '2026-12-17');
   assert.equal(m.zips.find((z) => z.zip === '11211').names.length, 1, 'Williamsburg appears once, not twice');
+});
+
+test('two reports of one closure are joined, and each pest is counted once per restaurant', () => {
+  const m = buildModel({ ...fixture(), today: TODAY });
+  const shut = m.closures.find((c) => c.p.name === 'Two Forms Pizza');
+  assert.equal(m.closures.filter((c) => c.p.name === 'Two Forms Pizza').length, 1);
+  assert.equal(shut.s, 50);
+  assert.deepEqual([...shut.codes].sort(), ['02G', '04K', '99Z']);
+  assert.equal(shut.re, '2026-10-12');
+  const names = (k) => m.pestsBy[k].map((x) => x.p.name);
+  assert.ok(names('rats').includes('Rats Then Mice') && names('mice').includes('Rats Then Mice'));
+  for (const k of ['rats', 'mice', 'roaches', 'flies']) assert.equal(new Set(m.pestsBy[k].map((x) => x.p.id)).size, m.pestsBy[k].length);
 });
 
 test('bad data stops the update', () => {

@@ -9,9 +9,11 @@ Twice a day, the **Daily update** job (see the *Actions* tab):
 1. Downloads every inspection record the city publishes, about 300,000 rows.
 2. Checks that the download is complete and looks normal. If not, it stops, keeps yesterday's site online, and opens an issue here to tell you.
 3. Works out what the card in each window should say, who was closed, where pests were found and which kitchens slipped.
-4. Rebuilds every page and puts the site online.
-5. Writes a permanent weekly report every Thursday.
-6. Sends alerts and the pest leads list, if you have switched them on.
+4. Rebuilds every page.
+5. Tests every link and compares 60 restaurant pages with the city's own record. If too many differ, it stops, as in step 2.
+6. Puts the new pages online.
+7. Writes a permanent weekly report every Thursday.
+8. Sends alerts and the pest leads list, if you have switched them on.
 
 To run it right away: *Actions* > *Daily update* > *Run workflow*.
 

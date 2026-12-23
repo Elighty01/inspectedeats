@@ -64,7 +64,7 @@ export function zips(kit) {
   });
 }
 
-function groupPages(kit, { dir, all, single, plural: many, indexTitle, indexLead, indexDesc, noun, limit }) {
+function groupPages(kit, { dir, all, single, many, indexTitle, indexLead, indexDesc, noun, limit }) {
   const { model: m, base, crumbs, bars, rows, shorts, ad } = kit;
   const cityA = pct(m.totals.inA);
   const byA = [...all].sort((x, y) => y.stat.inA - x.stat.inA);
@@ -95,7 +95,7 @@ export const cuisines = (kit) => groupPages(kit, {
   dir: 'cuisine', all: kit.model.cuisines, noun: 'Cuisines', many: 'restaurants', limit: 150,
   indexTitle: 'NYC restaurant inspections by cuisine',
   indexLead: 'How the kitchens compare, grouped the way the city groups them.',
-  indexDesc: 'Compare New York City health inspection results by cuisine, from bagels to Vietnamese.',
+  indexDesc: 'Compare New York City health inspection results by cuisine, from bagels to Thai.',
   single: (g) => ({ title: `${g.name} restaurants in NYC: health inspections`, h1: `${esc(g.name)} restaurants in New York City`, desc: `Inspection results for ${num(g.list.length)} ${g.name} restaurants in New York City, by borough, with recent closures and window grades.` }),
 });
 

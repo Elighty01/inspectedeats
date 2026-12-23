@@ -1,8 +1,9 @@
 #!/bin/sh
 # Installs a new version of the site from a zip file uploaded to the main folder.
 # The files can sit at the top of the zip or inside one folder, as in GitHub's
-# own "Download ZIP". Three things are yours and always stay as they are:
-# settings.mjs, the weekly reports in data/weekly, and the daily job in .github.
+# own "Download ZIP". These are yours and always stay as they are: settings.mjs,
+# the weekly reports in data/weekly, the record of sent Telegram messages in
+# data/sent, and the daily job in .github.
 # Nothing is saved to the repository here. That happens after the tests pass.
 set -e
 

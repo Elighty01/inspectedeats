@@ -13,7 +13,7 @@ Twice a day, the **Daily update** job (see the *Actions* tab):
 5. Tests every link and compares 60 restaurant pages with the city's own record. If too many differ, it stops, as in step 2.
 6. Puts the new pages online.
 7. Writes a permanent weekly report every Thursday.
-8. Sends alerts and the pest leads list, if you have switched them on.
+8. Sends alerts and the pest leads list, if you have switched them on. What Telegram doesn't take goes out at the next update.
 
 To run it right away: *Actions* > *Daily update* > *Run workflow*.
 
@@ -33,7 +33,7 @@ Everything you may want to change is in [`settings.mjs`](settings.mjs), with a n
 
 Upload a zip of the new version with *Add file* > *Upload files*. There is no need to unpack it: the job installs it, tests it, deletes the zip, and rebuilds the site.
 
-Your `settings.mjs` and your weekly reports are always kept. If the new version fails its tests, nothing is saved, the site stays as it was, and an issue tells you. Delete the zip to go on with the version you had.
+Your `settings.mjs`, your weekly reports and the record of sent alerts are always kept. If the new version fails its tests, nothing is saved, the site stays as it was, and an issue tells you. Delete the zip to go on with the version you had.
 
 One thing a zip can't update is the daily job itself (`.github/workflows/daily.yml`), because GitHub doesn't let a job change itself. The job warns you when that file differs.
 
@@ -47,6 +47,10 @@ One thing a zip can't update is the daily job itself (`.github/workflows/daily.y
    - `TELEGRAM_CHANNEL`: your channel's name, such as `@inspectedeats`
    - `TELEGRAM_OWNER_CHAT`: the number from step 3
 5. Put the channel's name in `telegramChannel` in `settings.mjs` so visitors can find it.
+
+The channel gets every closure the city publishes from then on. Your first leads list comes with the next update, and after that one comes every Monday. The city takes about a week to publish an inspection, so each list holds everything that appeared since the one before, not only last week's inspections.
+
+If Telegram can't be reached or refuses a message, an issue here tells you why, and every update tries again until it works. What has been sent is remembered in `data/sent/`, so nothing goes out twice. Leave that folder alone.
 
 Never put the token in a file here. Anyone can read this repository.
 
@@ -71,6 +75,7 @@ npm run preview                            # opens dist/ at http://localhost:808
 | `bot/` | Download, checks, grading rules, violation explanations, leads, alerts |
 | `site/` | Page layouts, styles, and the scripts that run in the browser |
 | `data/weekly/` | Permanent weekly records, written by the bot |
+| `data/sent/` | What has been sent on Telegram, written by the bot once it is switched on |
 | `tests/` | Automated tests with made-up restaurants |
 
 Records: [DOHMH New York City Restaurant Inspection Results](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j), NYC Open Data. This project is not connected to the City of New York. Fonts: Archivo and Source Sans 3, both under the SIL Open Font License.

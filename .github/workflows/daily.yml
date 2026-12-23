@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['data/weekly/**', '**.md']
+    paths-ignore: ['data/weekly/**', 'data/sent/**', '**.md']
 permissions:
   contents: write
   pages: write
@@ -25,7 +25,11 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      # The newest version of the branch, not the one that started this run. An update that had to wait
+      # for another one has to know what that one sent, or the same alerts would go out twice.
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
       - name: Install an uploaded copy of the site, if there is one
         run: sh bot/unpack.sh
       - uses: actions/setup-node@v7
@@ -61,5 +65,6 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
           TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+      - run: sh bot/save.sh "Remember what was sent on Telegram"
       - if: always()
-        run: sh bot/report.sh ${{ job.status }}
+        run: sh bot/report.sh ${{ job.status }} ${{ steps.deploy.outcome == 'success' || steps.again.outcome == 'success' }}

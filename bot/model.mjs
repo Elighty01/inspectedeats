@@ -272,7 +272,7 @@ export function buildModel({ rows, zipNames, today, readyMadePages = 16000 }) {
   return {
     today, through, places, codeInfo, codeUse, visitsYear, visitsByBoro, wait,
     closures: closures.filter((c) => c.d >= from90), allClosures: closures,
-    pests: latestPerPlace(pests.sort(newest)),
+    pests: latestPerPlace(pests.sort(newest)), pestVisits: pests,
     // A restaurant with rats one week and only flies the next still counts for rats.
     pestsBy: Object.fromEntries(PESTS.map((k) => [k, latestPerPlace(pests.filter((x) => x.kinds.includes(k)).sort(newest))])),
     stillA,

@@ -112,18 +112,20 @@ ${contact ? `<h2>Questions</h2><p>Write to ${mailto}.</p>` : ''}<p class="small"
   }];
 
   if (contact) {
-    const from = addDays(m.through, -6);
-    const week = m.pests.filter((x) => x.d >= from);
+    // The city takes about a week to publish an inspection, so the newest week always looks too quiet. This is the latest full one.
+    const to = addDays(m.through, -7), from = addDays(to, -6);
+    const cited = (kind) => new Set(m.pestVisits.filter((x) => x.d >= from && x.d <= to && (!kind || x.kinds.includes(kind))).map((x) => x.p.id)).size;
     const sample = m.pests.filter((x) => x.d < addDays(m.through, -20) && x.p.phone).slice(0, 4);
     const { price, payUrl } = settings.leads;
     const pay = /^https:\/\//.test(payUrl || '') ? `<a class="btn" href="${esc(payUrl)}" rel="noopener">Subscribe${price ? ` for ${esc(price)}` : ''}</a>` : `<a class="btn" href="mailto:${esc(contact)}?subject=${encodeURIComponent('Weekly pest list')}">Email us to subscribe</a>`;
     pages.push({
       path: 'for-business/', og: 'pests', title: 'NYC restaurants cited for pests, as a weekly list for pest control companies',
-      desc: 'Every New York City restaurant cited for rats, mice, roaches or flies in the past week, with address and phone number, as a spreadsheet each Monday.',
+      desc: 'New York City restaurants newly cited for rats, mice, roaches or flies, with address and phone number, as a spreadsheet each Monday.',
       hero: `${crumbs([])}<h1>Restaurants just cited for pests</h1><p class="lead">Every Monday, a spreadsheet of New York City restaurants the health inspector has just cited for pests.</p>`,
       body: `<div class="cols wide"><section><h2>What’s in the list</h2><ul><li>Restaurant, address, ZIP and public phone number</li><li>Which pests were recorded, and the date</li><li>The inspection score, and whether the city closed the restaurant</li><li>How many times pests were recorded there in the past three years</li></ul>
+<p>The city takes about a week to publish an inspection, and sometimes longer. Each list has everything that was published since the one before, so a citation that appears late isn’t missed.</p>
 <p>${price ? `The list costs ${esc(price)}. ` : ''}Everything comes from public city records about businesses. We don’t include owners’ names or personal contact details.</p><p>${pay}</p><p class="small">Or write to ${mailto}.</p></section>
-<div class="side"><section><h2>In the latest week</h2><p>${plural(week.length, 'restaurant')} cited, ${fmtSpan(from, m.through)}.</p>${kit.bars(PESTS.map((k) => ({ label: k[0].toUpperCase() + k.slice(1), value: week.filter((x) => x.kinds.includes(k)).length })).map((x) => ({ ...x, text: num(x.value) })), { max: Math.max(1, ...PESTS.map((k) => week.filter((x) => x.kinds.includes(k)).length)) })}</section></div></div>
+<div class="side"><section><h2>In a recent week</h2><p>${plural(cited(), 'restaurant')} cited, ${fmtSpan(from, to)}.</p>${kit.bars(PESTS.map((k) => ({ label: k[0].toUpperCase() + k.slice(1), value: cited(k), text: num(cited(k)) })), { max: Math.max(1, ...PESTS.map(cited)) })}</section></div></div>
 ${sample.length ? `<section><h2>Sample rows</h2><p>From an earlier week.</p><div class="scroll"><table><thead><tr><th scope="col">Date</th><th scope="col">Restaurant</th><th scope="col">Address</th><th scope="col">Phone</th><th scope="col">Cited for</th><th scope="col">Points</th></tr></thead><tbody>${sample.map((x) => `<tr><td>${time(x.d)}</td><td>${esc(x.p.name)}</td><td>${esc(x.p.addr)}, ${BOROUGHS[x.p.boro].name} ${x.p.zip}</td><td>${phone(x.p.phone)}</td><td>${esc(x.kinds.join(', '))}</td><td>${x.s ?? ''}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`,
     }, {
       path: 'advertise/', og: 'home', title: 'Advertise', desc: `Sponsor a page on ${settings.name}.`,

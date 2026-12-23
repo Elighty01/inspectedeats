@@ -7,10 +7,11 @@ import { chainOf } from '../bot/chains.mjs';
 import { check, contradictions, BadData } from '../bot/checks.mjs';
 import { csv } from '../bot/csv.mjs';
 import { sundayOnOrBefore, snapshot } from '../bot/weekly.mjs';
-import { leadRows, leadsCsv } from '../bot/leads.mjs';
+import { leadRows, leadsCsv, onRecord } from '../bot/leads.mjs';
 import { closureMessages, after } from '../bot/after.mjs';
+import { untold } from '../bot/sent.mjs';
 import { fetchAll, getJson } from '../bot/fetch.mjs';
-import { fmtDate, fmtSpan, range, searchWords, list, roughly } from '../site/shared/format.mjs';
+import { fmtDate, fmtSpan, range, searchWords, list, roughly, addDays } from '../site/shared/format.mjs';
 import { explain } from '../site/shared/place.mjs';
 import { fixture, place, FIRST, AGAIN, REOPEN, SHUT, OPEN, TODAY } from './fixture.mjs';
 
@@ -232,33 +233,153 @@ test('the leads list has the right restaurants and is safe to open', () => {
   assert.equal(csv([['=1+1', 'a"b', 'x,y', -5]]), '\uFEFF\'=1+1,"a""b","x,y",-5\r\n');
 });
 
-test('Telegram messages are escaped, split and sent to the right place', async () => {
-  const c = { name: 'A <b> & Co', addr: '1 Main', boro: 2, d: '2026-12-19', found: ['Mice', 'Cold food too warm'], url: 'https://x/?a=1&b=2' };
-  const [one] = closureMessages([c]);
-  assert.match(one, /A &lt;b&gt; &amp; Co/);
-  assert.match(one, /Mice, cold food too warm\./);
-  const many = closureMessages(Array(90).fill(c));
-  assert.ok(many.length > 1 && many.every((t) => t.length <= 4096));
-  assert.deepEqual(closureMessages([]), []);
+test('every pest citation ends up on exactly one Monday list, however late the city publishes it', () => {
+  // Two inspections a day for ten weeks, each published 2 to 20 days later. One in five has no pests.
+  const all = Array.from({ length: 140 }, (_, i) => {
+    const d = addDays('2026-09-01', Math.floor(i / 2));
+    return { name: `Spot ${i}`, rows: place(`SPOT ${i}`, [[d, FIRST, 30, 'N', i % 5 ? ['04L'] : ['10F']]]), pests: i % 5 > 0, published: addDays(d, 2 + ((i * 7) % 19)) };
+  });
+  const first = '2026-09-14', times = new Map();
+  let listed;
+  for (let monday = first; monday <= '2026-12-07'; monday = addDays(monday, 7)) {
+    const m = buildModel({ rows: all.filter((x) => x.published <= monday).flatMap((x) => x.rows), zipNames: {}, today: monday });
+    for (const x of leadRows(m, listed)) times.set(x.p.name, (times.get(x.p.name) || 0) + 1);
+    listed = onRecord(m);
+  }
+  const after = all.filter((x) => x.published > first);
+  assert.ok(after.length > 100);
+  for (const x of after) assert.equal(times.get(x.name) || 0, x.pests ? 1 : 0, x.name);
+  assert.ok(all.every((x) => (times.get(x.name) || 0) <= 1), 'nothing is listed twice');
+});
 
-  const sent = [];
-  const send = async (url, o) => { sent.push([url, o]); return Response.json({ ok: true }); };
-  const news = { siteUrl: 'https://example.com/', hidden: false, closures: [c], week: null, leads: { from: '2026-12-13', to: '2026-12-19', count: 3 }, changed: ['https://example.com/r/a-1/'] };
-  const file = new URL('./fixture.mjs', import.meta.url).pathname;
-  await after({ news, leadsFile: file, env: {}, send, log: () => {}, now: new Date('2026-12-21T14:00:00Z') });
-  assert.equal(sent.length, 1, 'with nothing switched on, only search engines are told');
-  assert.match(sent[0][0], /indexnow/);
-  sent.length = 0;
-  const env = { TELEGRAM_BOT_TOKEN: 'T', TELEGRAM_CHANNEL: 'chan', TELEGRAM_OWNER_CHAT: '42' };
-  await after({ news: { ...news, hidden: true }, leadsFile: file, env, send, log: () => {}, now: new Date('2026-12-21T14:00:00Z') });
-  assert.deepEqual(sent.map(([u]) => u.split('/').pop()), ['sendMessage', 'sendDocument']);
-  assert.equal(JSON.parse(sent[0][1].body).chat_id, '@chan');
-  sent.length = 0;
-  await after({ news: { ...news, hidden: true }, leadsFile: file, env, send, log: () => {}, now: new Date('2026-12-22T14:00:00Z') });
-  assert.equal(sent.length, 1, 'leads go out on Mondays only');
+test('a restaurant comes back on the list only for a new citation, with today’s facts', () => {
+  const at = (visits, today) => buildModel({ rows: place('AGAIN AND AGAIN', visits, { camis: '50199999' }), zipNames: {}, today });
+  const one = at([['2026-12-01', FIRST, 30, 'N', ['04L']]], '2026-12-07');
+  assert.equal(leadRows(one).length, 1);
+  // Closed without new pests: no new row. Closed after a new citation: the row says so.
+  const shut = [['2026-12-01', FIRST, 30, 'N', ['04L']], ['2026-12-10', AGAIN, 60, '', ['02G'], SHUT]];
+  assert.equal(leadRows(at(shut, '2026-12-14'), onRecord(one)).length, 0);
+  const [row] = leadRows(at([shut[0], ['2026-12-08', AGAIN, 35, 'N', ['04K']], shut[1]], '2026-12-14'), onRecord(one));
+  assert.deepEqual([row.d, row.kinds, row.shut, row.reopened, row.times], ['2026-12-08', ['rats'], true, false, 2]);
+});
+
+// ---- Telegram ----------------------------------------------------------------------------------------------
+
+const closure = (n, more = {}) => ({ key: `${n}-2026-12-19`, name: `Place ${n}`, addr: '1 Main', boro: 2, d: '2026-12-19', re: '', found: ['Mice', 'Cold food too warm'], url: 'https://x/?a=1&b=2', ...more });
+const ALL_ON = { TELEGRAM_BOT_TOKEN: 'SECRET', TELEGRAM_CHANNEL: 'chan', TELEGRAM_OWNER_CHAT: '42' };
+/** A pretend Telegram. answer(method, body, n) decides what happens to message number n. */
+function pretend(answer = () => ({ ok: true })) {
+  const sent = [], tried = [];
+  const send = async (url, o) => {
+    const method = url.split('/').pop(), body = typeof o.body === 'string' ? JSON.parse(o.body) : Object.fromEntries(o.body);
+    tried.push(method);
+    const a = answer(method, body, tried.length);
+    if (a instanceof Error) throw a;
+    if (a.ok) sent.push({ method, body, url });
+    return Response.json(a, { status: a.ok ? 200 : a.error_code });
+  };
+  return { send, sent, tried };
+}
+const run = async (tg, { closures = [], record = {}, now = '2026-12-21T14:00:00Z', env = ALL_ON, week = null, count = 3, more = {} } = {}) => {
   const lines = [];
-  await after({ news, leadsFile: file, env, send: async () => { throw new Error('offline'); }, log: (l) => lines.push(l), now: new Date() });
-  assert.ok(lines.every((l) => l.startsWith('Could not send')), 'a failed message never breaks the job');
+  let saved = 0;
+  const news = { siteUrl: 'https://example.com/', hidden: true, closures, told: ['7-2026-11-01'], keepFrom: '2026-09-22', week, leads: { from: '2026-12-13', to: '2026-12-19', count, listed: ['9-2026-12-15'] }, changed: ['https://example.com/r/a-1/'], ...more };
+  const missed = await after({ news, leadsFile: new URL('./fixture.mjs', import.meta.url).pathname, env, record, save: () => saved++, send: tg.send, pause: 1, log: (l) => lines.push(l), now: new Date(now) });
+  return { missed, record, lines, saved };
+};
+
+test('Telegram messages are escaped, split, and say when a restaurant is open again', () => {
+  const [one] = closureMessages([closure(1, { name: 'A <b> & Co' })]);
+  assert.match(one.text, /A &lt;b&gt; &amp; Co/);
+  assert.match(one.text, /Dec 19\. Mice, cold food too warm\./);
+  assert.match(closureMessages([closure(1, { re: '2026-12-21' })])[0].text, /Dec 19, reopened Dec 21\. Mice/);
+  const many = closureMessages(Array.from({ length: 90 }, (_, i) => closure(i)));
+  assert.ok(many.length > 1 && many.every((m) => m.text.length <= 4096));
+  assert.equal(new Set(many.flatMap((m) => m.keys)).size, 90, 'each message knows which closures it holds');
+  assert.deepEqual(closureMessages([]), []);
+});
+
+test('nothing goes to Telegram until it is switched on, and then each message goes out once', async () => {
+  const tg = pretend();
+  const off = await run(tg, { env: {}, closures: [closure(1)], more: { hidden: false } });
+  assert.deepEqual([tg.tried, off.saved, off.record], [['indexnow'], 0, {}], 'only search engines are told');
+
+  // Switched on: what the site already showed isn't sent again, and the first leads list comes at once.
+  const on = pretend();
+  const { record } = await run(on, { closures: [closure(1)], now: '2026-12-23T14:00:00Z' });
+  assert.deepEqual(on.sent.map((x) => x.method), ['sendMessage', 'sendDocument']);
+  assert.equal(on.sent[0].body.chat_id, '@chan');
+  assert.deepEqual(record.closures, ['7-2026-11-01', '1-2026-12-19']);
+  assert.deepEqual(record.leads, { monday: '2026-12-21', listed: ['9-2026-12-15'] });
+
+  // Later the same week: only the new closure. The next Monday: the next list.
+  const later = pretend();
+  await run(later, { record, closures: [closure(2)], now: '2026-12-25T14:00:00Z' });
+  assert.deepEqual(later.sent.map((x) => x.method), ['sendMessage']);
+  const monday = pretend();
+  await run(monday, { record, now: '2026-12-28T14:00:00Z' });
+  assert.deepEqual(monday.sent.map((x) => x.method), ['sendDocument']);
+  assert.match(monday.sent[0].body.caption, /^3 restaurants newly cited for pests, inspected Dec 13 to 19, 2026\.$/);
+});
+
+test('what Telegram misses goes out at the next update', async () => {
+  const record = { closures: [], leads: { monday: '2026-12-14', listed: [] } };
+  const down = pretend(() => new Error('connect failed: api.telegram.org/botSECRET/sendMessage'));
+  const bad = await run(down, { record, closures: [closure(1), closure(2)] });
+  assert.equal(down.tried.length, 4, 'four tries, and the rest isn’t tried once Telegram is known to be down');
+  assert.deepEqual([bad.saved, record.closures, record.leads.monday], [0, [], '2026-12-14'], 'nothing counts as sent');
+  assert.deepEqual(bad.missed.map((m) => m.what), ['2 closures to the Telegram channel', 'the weekly pest leads to the owner']);
+  assert.ok(!JSON.stringify([bad.missed, bad.lines]).includes('SECRET'), 'the token never shows');
+
+  // The Monday run failed, so the Tuesday one sends everything. After that there is nothing left to send.
+  const up = pretend();
+  const good = await run(up, { record, closures: [closure(1), closure(2)], now: '2026-12-22T14:00:00Z' });
+  assert.deepEqual([up.sent.map((x) => x.method), good.missed], [['sendMessage', 'sendDocument'], []]);
+  assert.deepEqual([record.closures, record.leads.monday], [['1-2026-12-19', '2-2026-12-19'], '2026-12-21']);
+  const again = pretend();
+  await run(again, { record, now: '2026-12-22T22:00:00Z' });
+  assert.equal(again.tried.length, 0);
+});
+
+test('a refused message doesn’t hold up the others, and a busy Telegram is asked again', async () => {
+  const closures = Array.from({ length: 60 }, (_, i) => closure(i)), parts = closureMessages(closures);
+  const record = { closures: [], leads: { monday: '2026-12-21', listed: [] } };
+  const picky = pretend((method, body, n) => (n === 1 ? { ok: false, error_code: 400, description: 'Bad Request: chat not found' } : { ok: true }));
+  const { missed } = await run(picky, { record, closures });
+  assert.equal(picky.tried.length, parts.length, 'a clear no isn’t asked again');
+  assert.deepEqual(record.closures, parts.slice(1).flatMap((p) => p.keys));
+  assert.match(missed[0].why, /chat not found/);
+
+  const busy = pretend((method, body, n) => (n < 3 ? { ok: false, error_code: 429, description: 'Too Many Requests', parameters: { retry_after: 0.01 } } : { ok: true }));
+  assert.deepEqual((await run(busy, { closures: [closure(1)], env: { ...ALL_ON, TELEGRAM_OWNER_CHAT: '' } })).missed, []);
+  assert.deepEqual([busy.tried.length, busy.sent.length], [3, 1]);
+});
+
+test('the weekly report is announced once, also after an outage', async () => {
+  const week = { from: '2026-12-14', to: '2026-12-20', closures: 9, url: 'https://x/', told: '2026-12-13' };
+  const env = { ...ALL_ON, TELEGRAM_OWNER_CHAT: '' }, record = {};
+  await run(pretend(() => new Error('down')), { week, env, record });
+  assert.equal(record.week, '2026-12-13');
+  // By now the site that is online shows the new week, so only the record knows it was never announced.
+  const up = pretend();
+  await run(up, { week: { ...week, told: week.to }, env, record });
+  await run(up, { week: { ...week, told: week.to }, env, record });
+  assert.equal(up.sent.length, 1);
+  assert.match(up.sent[0].body.text, /This week’s report is out/);
+});
+
+test('only closures nobody was told about are news', () => {
+  const c = (id, d, re = '') => ({ p: { id }, d, re });
+  const told = ['1-2026-12-10', '2-2026-12-12', '3-2026-12-10', '4-2026-12-01'];
+  const news = untold([
+    c(1, '2026-12-10', '2026-12-10'), // closed and reopened the same day, already told
+    c(2, '2026-12-09'), // the first day of a known closure, filed late
+    c(3, '2026-12-15'), // closed again after reopening
+    c(4, '2026-11-20', '2026-11-25'), // an earlier closure that was over before the known one
+    c(5, '2026-10-01'), // too long ago
+    c(6, '2026-12-18'),
+  ], told, '2026-11-15');
+  assert.deepEqual(news.map((x) => x.p.id), [3, 4, 6]);
 });
 
 test('dates and lists read naturally', () => {

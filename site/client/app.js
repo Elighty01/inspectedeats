@@ -51,7 +51,8 @@ for (const input of document.querySelectorAll('input[data-suggest]')) {
   input.addEventListener('focus', () => { if (input.value.trim().length > 1) update(); });
   input.addEventListener('keydown', (e) => {
     const list = options();
-    if (e.key === 'Escape') show(false);
+    // Escape puts the list away and leaves the words. Browsers empty a search box otherwise.
+    if (e.key === 'Escape' && !box.hidden) { e.preventDefault(); show(false); }
     else if (!box.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault();
       const step = e.key === 'ArrowDown' ? 1 : -1;
@@ -115,19 +116,23 @@ wireHistory();
 
 // ---- Moving between pages: the name you pressed travels to the top of the next page --------
 const named = (href) => { const u = new URL(href); return [...document.querySelectorAll('main a[href]')].find((a) => a.href === u.href && /\/r\//.test(u.pathname) && a.getBoundingClientRect().bottom > 0 && a.getBoundingClientRect().top < innerHeight); };
-addEventListener('pageswap', (e) => {
-  const a = e.viewTransition && e.activation?.entry?.url && named(e.activation.entry.url);
-  if (!a) return;
-  a.style.viewTransitionName = 'place';
-  e.viewTransition.finished.finally(() => { a.style.viewTransitionName = ''; });
-});
-addEventListener('pagereveal', (e) => {
-  const from = e.viewTransition && globalThis.navigation?.activation?.from?.url;
-  const a = from && !document.querySelector('.place-top h1') && named(from);
-  if (!a) return;
-  a.style.viewTransitionName = 'place';
-  e.viewTransition.finished.finally(() => { a.style.viewTransitionName = ''; });
-});
+/** Marks the link for one move. The browser may call the move off, and nothing is lost when it does. */
+const carry = (move, find) => {
+  if (!move) return;
+  move.ready.catch(() => {});
+  const a = find();
+  const clear = () => { if (a) a.style.viewTransitionName = ''; };
+  if (a) a.style.viewTransitionName = 'place';
+  move.finished.then(clear, clear);
+};
+addEventListener('pageswap', (e) => carry(e.viewTransition, () => {
+  const to = e.activation?.entry?.url;
+  return to && named(to);
+}));
+addEventListener('pagereveal', (e) => carry(e.viewTransition, () => {
+  const from = globalThis.navigation?.activation?.from?.url;
+  return from && !document.querySelector('.place-top h1') && named(from);
+}));
 
 // ---- Borough filter on lists -----------------------------------------------------
 for (const f of document.querySelectorAll('[data-filter]')) {

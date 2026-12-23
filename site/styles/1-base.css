@@ -148,8 +148,8 @@ footer p{max-width:86ch}
   .top nav a,.tabs a,.tags a{transition:background-color .15s}
   html{scroll-behavior:smooth}
 }
-/* Moving between pages: the restaurant's name travels from the list to its page */
-@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+/* Moving between pages: the restaurant's name travels from the list to its page. The switch for this is in
+   layout.mjs, because on a long page the browser decides before this file has arrived. */
 .place-top h1{view-transition-name:place}
 .place-top h1.long{font-size:clamp(1.75rem,1.2rem + 2vw,2.8rem)}
 .place-top h1.longest{font-size:clamp(1.4rem,1.15rem + 1vw,2rem);line-height:1.08}

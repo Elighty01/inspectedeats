@@ -67,6 +67,7 @@ ${allow ? '' : '<meta name="robots" content="noindex,follow">\n'}<meta name="the
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${base}img/icon.svg" type="image/svg+xml"><link rel="icon" href="${base}img/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="${base}img/icon-180.png">
 <link rel="manifest" href="${base}site.webmanifest"><link rel="alternate" type="application/rss+xml" title="Closures" href="${base}feeds/closures.xml">
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <link rel="preload" href="${base}fonts/source-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="${base}fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}${assets.css}">
 ${settings.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(settings.googleSiteVerification)}">\n` : ''}${extraHead}${blocks}

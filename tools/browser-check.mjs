@@ -29,6 +29,11 @@ for (const [device, opts] of [['desktop', { viewport: { width: 1280, height: 900
     await page.fill('.find input', first.name.slice(0, 5));
     await page.waitForSelector('.find .sug:not([hidden]) li');
     assert.ok((await page.$$('.find .sug li')).length >= 2);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.isVisible('.find .sug'), false);
+    assert.equal(await page.inputValue('.find input'), first.name.slice(0, 5), 'Escape keeps the words');
+    await page.fill('.find input', first.name.slice(0, 6));
+    await page.waitForSelector('.find .sug:not([hidden]) li');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await page.waitForURL((u) => u.href !== url);

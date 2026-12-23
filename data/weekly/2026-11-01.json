@@ -1,0 +1,428 @@
+{
+ "from": "2026-10-26",
+ "to": "2026-11-01",
+ "visits": 512,
+ "first": 417,
+ "firstA": 248,
+ "pests": {
+  "rats": 20,
+  "mice": 71,
+  "roaches": 44,
+  "flies": 114
+ },
+ "closures": [
+  {
+   "id": 41370414,
+   "name": "Arthur Avenue Caters",
+   "addr": "611 Crescent Avenue",
+   "boro": 1,
+   "zip": "10458",
+   "d": "2026-10-30",
+   "s": 61,
+   "found": [
+    "Mice",
+    "Cold food too warm",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dishwashing not done properly",
+    "No certified food safety supervisor"
+   ],
+   "re": "2026-11-05"
+  },
+  {
+   "id": 50145250,
+   "name": "Papa Carl Bakery & Restaurant",
+   "addr": "3401 Church Avenue",
+   "boro": 2,
+   "zip": "11203",
+   "d": "2026-10-29",
+   "s": 79,
+   "found": [
+    "Roaches",
+    "Flies",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Juice without a proper label",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "No pest control contract"
+   ],
+   "re": "2026-12-14"
+  },
+  {
+   "id": 50152596,
+   "name": "Fulton Burger Express",
+   "addr": "177 5th Avenue",
+   "boro": 2,
+   "zip": "11217",
+   "d": "2026-10-29",
+   "s": 76,
+   "found": [
+    "Roaches",
+    "Flies",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Dishwashing not done properly"
+   ],
+   "re": "2026-12-11"
+  },
+  {
+   "id": 50160278,
+   "name": "Ranna Ghar Deli & Sweets",
+   "addr": "2766 Pitkin Avenue",
+   "boro": 2,
+   "zip": "11208",
+   "d": "2026-10-29",
+   "s": 71,
+   "found": [
+    "Mice",
+    "Roaches",
+    "Flies",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Utensils stored badly",
+    "Pesticide used improperly",
+    "No certified food safety supervisor"
+   ],
+   "re": "2026-11-04"
+  },
+  {
+   "id": 50189024,
+   "name": "Coffee Near Me",
+   "addr": "315 93rd Street",
+   "boro": 2,
+   "zip": "11209",
+   "d": "2026-10-29",
+   "s": 38,
+   "found": [
+    "Toilet problem",
+    "No certified food safety supervisor"
+   ],
+   "re": ""
+  },
+  {
+   "id": 50182618,
+   "name": "Pure Bowl & Go",
+   "addr": "149 Wilson Avenue",
+   "boro": 2,
+   "zip": "11237",
+   "d": "2026-10-28",
+   "s": 102,
+   "found": [
+    "Hands not washed",
+    "Hand-washing sink problem",
+    "Plumbing or drainage problem",
+    "Dishwashing not done properly",
+    "No certified food safety supervisor",
+    "No plan for refillable containers"
+   ],
+   "re": ""
+  },
+  {
+   "id": 50188940,
+   "name": "Sloth Brew Coffee Co.",
+   "addr": "46-04 Skillman Avenue",
+   "boro": 3,
+   "zip": "11104",
+   "d": "2026-10-27",
+   "s": 63,
+   "found": [
+    "Food from an unapproved source",
+    "Food left unprotected",
+    "Plumbing or drainage problem",
+    "No food thermometer",
+    "Toilet problem",
+    "No certified food safety supervisor"
+   ],
+   "re": ""
+  },
+  {
+   "id": 40745618,
+   "name": "Bedstuy Mike's Pizza",
+   "addr": "905 Myrtle Avenue",
+   "boro": 2,
+   "zip": "11206",
+   "d": "2026-10-26",
+   "s": 58,
+   "found": [
+    "Rats",
+    "Mice",
+    "Flies",
+    "Contaminated food",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Pesticide used improperly"
+   ],
+   "re": "2026-10-28"
+  },
+  {
+   "id": 50143609,
+   "name": "Cold Stone Creamery",
+   "addr": "88-01 Queens Boulevard",
+   "boro": 3,
+   "zip": "11373",
+   "d": "2026-10-26",
+   "s": 48,
+   "found": [
+    "Mice",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Pesticide used improperly",
+    "Single-use items misused"
+   ],
+   "re": "2026-10-30"
+  },
+  {
+   "id": 50159761,
+   "name": "Five Loaves and Two Fishes",
+   "addr": "82-72 Broadway",
+   "boro": 3,
+   "zip": "11373",
+   "d": "2026-10-26",
+   "s": 43,
+   "found": [
+    "Mice",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Food thawed the wrong way"
+   ],
+   "re": "2026-10-28"
+  },
+  {
+   "id": 50125742,
+   "name": "Golden City Chinese Restaurant",
+   "addr": "2545 Amsterdam Avenue",
+   "boro": 0,
+   "zip": "10033",
+   "d": "2026-10-26",
+   "s": 42,
+   "found": [
+    "Roaches",
+    "Hot food too cool",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "No pest control contract"
+   ],
+   "re": "2026-10-30"
+  }
+ ],
+ "top": [
+  {
+   "id": 50182618,
+   "name": "Pure Bowl & Go",
+   "addr": "149 Wilson Avenue",
+   "boro": 2,
+   "zip": "11237",
+   "d": "2026-10-28",
+   "s": 102,
+   "found": [
+    "Hands not washed",
+    "Hand-washing sink problem",
+    "Plumbing or drainage problem",
+    "Dishwashing not done properly",
+    "No certified food safety supervisor",
+    "No plan for refillable containers"
+   ],
+   "shut": true
+  },
+  {
+   "id": 40364179,
+   "name": "Miss Maime's Spoonbread Too",
+   "addr": "364 West 110th Street",
+   "boro": 0,
+   "zip": "10025",
+   "d": "2026-10-29",
+   "s": 86,
+   "found": [
+    "Sewage or waste water",
+    "Rats",
+    "Flies",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Food thawed the wrong way"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50145250,
+   "name": "Papa Carl Bakery & Restaurant",
+   "addr": "3401 Church Avenue",
+   "boro": 2,
+   "zip": "11203",
+   "d": "2026-10-29",
+   "s": 79,
+   "found": [
+    "Roaches",
+    "Flies",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Juice without a proper label",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "No pest control contract"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50160278,
+   "name": "Ranna Ghar Deli & Sweets",
+   "addr": "2766 Pitkin Avenue",
+   "boro": 2,
+   "zip": "11208",
+   "d": "2026-10-29",
+   "s": 71,
+   "found": [
+    "Mice",
+    "Roaches",
+    "Flies",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Utensils stored badly",
+    "Pesticide used improperly",
+    "No certified food safety supervisor"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50188940,
+   "name": "Sloth Brew Coffee Co.",
+   "addr": "46-04 Skillman Avenue",
+   "boro": 3,
+   "zip": "11104",
+   "d": "2026-10-27",
+   "s": 63,
+   "found": [
+    "Food from an unapproved source",
+    "Food left unprotected",
+    "Plumbing or drainage problem",
+    "No food thermometer",
+    "Toilet problem",
+    "No certified food safety supervisor"
+   ],
+   "shut": true
+  },
+  {
+   "id": 41370414,
+   "name": "Arthur Avenue Caters",
+   "addr": "611 Crescent Avenue",
+   "boro": 1,
+   "zip": "10458",
+   "d": "2026-10-30",
+   "s": 61,
+   "found": [
+    "Mice",
+    "Cold food too warm",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dishwashing not done properly",
+    "No certified food safety supervisor"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50051014,
+   "name": "La Parada II",
+   "addr": "855 4th Avenue",
+   "boro": 2,
+   "zip": "11232",
+   "d": "2026-10-28",
+   "s": 59,
+   "found": [
+    "Sewage or waste water",
+    "Flies",
+    "Contaminated food",
+    "Hot food too cool",
+    "Hand-washing sink problem",
+    "Juice without a proper label",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50123721,
+   "name": "Paris Baguette",
+   "addr": "210-20 Northern Boulevard",
+   "boro": 3,
+   "zip": "11361",
+   "d": "2026-10-27",
+   "s": 59,
+   "found": [
+    "Flies",
+    "Cold food too warm",
+    "Food cooled too slowly",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment"
+   ],
+   "shut": false
+  },
+  {
+   "id": 41576935,
+   "name": "Red Farm / Decoy",
+   "addr": "529 Hudson Street",
+   "boro": 0,
+   "zip": "10014",
+   "d": "2026-10-26",
+   "s": 55,
+   "found": [
+    "Flies",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Poor personal hygiene",
+    "Utensils stored badly"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50097052,
+   "name": "Tiger Sugar",
+   "addr": "5903 8th Avenue",
+   "boro": 2,
+   "zip": "11220",
+   "d": "2026-10-28",
+   "s": 55,
+   "found": [
+    "Roaches",
+    "Flies",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Dishwashing not done properly",
+    "No pest control contract",
+    "No food thermometer",
+    "Pesticide used improperly",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  }
+ ]
+}

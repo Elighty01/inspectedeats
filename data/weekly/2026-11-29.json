@@ -1,0 +1,239 @@
+{
+ "from": "2026-11-23",
+ "to": "2026-11-29",
+ "visits": 350,
+ "first": 232,
+ "firstA": 145,
+ "pests": {
+  "rats": 15,
+  "mice": 54,
+  "roaches": 15,
+  "flies": 70
+ },
+ "closures": [
+  {
+   "id": 50134090,
+   "name": "Empire Wok",
+   "addr": "1230 Castle Hill Avenue",
+   "boro": 1,
+   "zip": "10462",
+   "d": "2026-11-24",
+   "s": 52,
+   "found": [
+    "Mice",
+    "Flies",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Single-use items misused"
+   ],
+   "re": "2026-11-27"
+  }
+ ],
+ "top": [
+  {
+   "id": 50185440,
+   "name": "Mr. Ppizza",
+   "addr": "602 Brighton Beach Avenue",
+   "boro": 2,
+   "zip": "11235",
+   "d": "2026-11-24",
+   "s": 77,
+   "found": [
+    "Hot food too cool",
+    "Food left unprotected",
+    "Dirty or hard-to-clean equipment",
+    "No food thermometer",
+    "Toilet problem",
+    "No plan for refillable containers"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50184835,
+   "name": "Geovy's Deli & Grocery",
+   "addr": "40-13 20th Avenue",
+   "boro": 3,
+   "zip": "11105",
+   "d": "2026-11-24",
+   "s": 61,
+   "found": [
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Poor personal hygiene",
+    "Utensils stored badly",
+    "Dirty wiping cloths",
+    "Food thawed the wrong way",
+    "Single-use items misused"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50187063,
+   "name": "Slap Burger",
+   "addr": "25-58 Steinway Street",
+   "boro": 3,
+   "zip": "11103",
+   "d": "2026-11-23",
+   "s": 61,
+   "found": [
+    "Mice",
+    "Hot food too cool",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Dirty wiping cloths",
+    "Single-use items misused",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50176329,
+   "name": "Fonty's Deli & Dukaan",
+   "addr": "20 Christopher Street",
+   "boro": 0,
+   "zip": "10014",
+   "d": "2026-11-25",
+   "s": 53,
+   "found": [
+    "Mice",
+    "Cold food too warm",
+    "Food not reheated enough",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dishwashing not done properly",
+    "No hand-washing sign"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50134090,
+   "name": "Empire Wok",
+   "addr": "1230 Castle Hill Avenue",
+   "boro": 1,
+   "zip": "10462",
+   "d": "2026-11-24",
+   "s": 52,
+   "found": [
+    "Mice",
+    "Flies",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Single-use items misused"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50160535,
+   "name": "Tumi",
+   "addr": "689 9th Avenue",
+   "boro": 0,
+   "zip": "10036",
+   "d": "2026-11-23",
+   "s": 51,
+   "found": [
+    "Mice",
+    "Hot food too cool",
+    "Food cooled too slowly",
+    "Raw food without a warning",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Food thawed the wrong way",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50161802,
+   "name": "Mr. Sabor & Punto",
+   "addr": "609 Sutter Ave",
+   "boro": 2,
+   "zip": "11207",
+   "d": "2026-11-27",
+   "s": 47,
+   "found": [
+    "Rats",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Eating or smoking in the kitchen",
+    "Utensils stored badly"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50130875,
+   "name": "Caffe Torino",
+   "addr": "42-02 34th Avenue",
+   "boro": 3,
+   "zip": "11101",
+   "d": "2026-11-25",
+   "s": 46,
+   "found": [
+    "Flies",
+    "Live animals",
+    "Contaminated food",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "No pest control contract",
+    "Poor personal hygiene",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50164854,
+   "name": "Fumo",
+   "addr": "198 8th Avenue",
+   "boro": 0,
+   "zip": "10011",
+   "d": "2026-11-23",
+   "s": 46,
+   "found": [
+    "Mice",
+    "Flies",
+    "Contaminated food",
+    "Cold food too warm",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Utensils stored badly",
+    "Worn food surface"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50158112,
+   "name": "Bora Bora Smoothie Cafe",
+   "addr": "32-18 Steinway Street",
+   "boro": 3,
+   "zip": "11103",
+   "d": "2026-11-23",
+   "s": 45,
+   "found": [
+    "Cold food too warm",
+    "Not enough fridges or warmers",
+    "Food left unprotected",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Utensils stored badly",
+    "Dirty wiping cloths"
+   ],
+   "shut": false
+  }
+ ]
+}

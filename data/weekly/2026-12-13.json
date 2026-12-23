@@ -1,0 +1,384 @@
+{
+ "from": "2026-12-07",
+ "to": "2026-12-13",
+ "visits": 444,
+ "first": 220,
+ "firstA": 121,
+ "pests": {
+  "rats": 19,
+  "mice": 85,
+  "roaches": 35,
+  "flies": 86
+ },
+ "closures": [
+  {
+   "id": 50158097,
+   "name": "Apu Kennedy Fried Chicken",
+   "addr": "127-07 Merrick Boulevard",
+   "boro": 3,
+   "zip": "11434",
+   "d": "2026-12-10",
+   "s": 95,
+   "found": [
+    "Mice",
+    "Hot food too cool",
+    "Not enough fridges or warmers",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dishwashing not done properly",
+    "No pest control contract",
+    "Food thawed the wrong way",
+    "Worn food surface",
+    "No certified food safety supervisor"
+   ],
+   "re": ""
+  },
+  {
+   "id": 50172158,
+   "name": "Casa Toscana",
+   "addr": "41 W 40th St",
+   "boro": 0,
+   "zip": "10018",
+   "d": "2026-12-10",
+   "s": 91,
+   "found": [
+    "Mice",
+    "Contaminated food",
+    "Cold food too warm",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem"
+   ],
+   "re": "2026-12-21"
+  },
+  {
+   "id": 50106366,
+   "name": "Fonda Garibaldi",
+   "addr": "6732 13th Avenue",
+   "boro": 2,
+   "zip": "11219",
+   "d": "2026-12-10",
+   "s": 66,
+   "found": [
+    "Roaches",
+    "Contaminated food",
+    "Cold food too warm",
+    "Conditions that attract pests",
+    "No pest control contract",
+    "Pesticide used improperly",
+    "Food thawed the wrong way",
+    "No certified food safety supervisor"
+   ],
+   "re": "2026-12-12"
+  },
+  {
+   "id": 50119580,
+   "name": "China Dragon",
+   "addr": "19-44A 37th Street",
+   "boro": 3,
+   "zip": "11105",
+   "d": "2026-12-09",
+   "s": 50,
+   "found": [
+    "Mice",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Dishwashing not done properly",
+    "Food thawed the wrong way"
+   ],
+   "re": "2026-12-14"
+  },
+  {
+   "id": 50188122,
+   "name": "Hellfire Hot Chicken",
+   "addr": "28-42 Steinway Street",
+   "boro": 3,
+   "zip": "11103",
+   "d": "2026-12-08",
+   "s": 67,
+   "found": [
+    "Mice",
+    "Flies",
+    "Contaminated food",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Dishwashing not done properly",
+    "Dirty wiping cloths",
+    "Pesticide used improperly",
+    "No hand-washing sign"
+   ],
+   "re": "2026-12-11"
+  },
+  {
+   "id": 50107559,
+   "name": "Ketoland & Serie 54",
+   "addr": "2867 Webster Avenue",
+   "boro": 1,
+   "zip": "10458",
+   "d": "2026-12-07",
+   "s": 106,
+   "found": [
+    "Rats",
+    "Roaches",
+    "Contaminated food",
+    "Hot food too cool",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Poor personal hygiene",
+    "Poor ventilation",
+    "No certified food safety supervisor",
+    "No plan for refillable containers",
+    "Unsafe or unpleasant conditions"
+   ],
+   "re": "2026-12-15"
+  },
+  {
+   "id": 50185129,
+   "name": "Yuanji",
+   "addr": "40-52 Main Street",
+   "boro": 3,
+   "zip": "11354",
+   "d": "2026-12-07",
+   "s": 59,
+   "found": [
+    "Rats",
+    "Spoiled or mislabeled food",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Dishwashing not done properly"
+   ],
+   "re": "2026-12-15"
+  }
+ ],
+ "top": [
+  {
+   "id": 50107559,
+   "name": "Ketoland & Serie 54",
+   "addr": "2867 Webster Avenue",
+   "boro": 1,
+   "zip": "10458",
+   "d": "2026-12-07",
+   "s": 106,
+   "found": [
+    "Rats",
+    "Roaches",
+    "Contaminated food",
+    "Hot food too cool",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Poor personal hygiene",
+    "Poor ventilation",
+    "No certified food safety supervisor",
+    "No plan for refillable containers"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50158097,
+   "name": "Apu Kennedy Fried Chicken",
+   "addr": "127-07 Merrick Boulevard",
+   "boro": 3,
+   "zip": "11434",
+   "d": "2026-12-10",
+   "s": 95,
+   "found": [
+    "Mice",
+    "Hot food too cool",
+    "Not enough fridges or warmers",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dishwashing not done properly",
+    "No pest control contract",
+    "Food thawed the wrong way",
+    "Worn food surface",
+    "No certified food safety supervisor"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50172158,
+   "name": "Casa Toscana",
+   "addr": "41 W 40th St",
+   "boro": 0,
+   "zip": "10018",
+   "d": "2026-12-10",
+   "s": 91,
+   "found": [
+    "Mice",
+    "Contaminated food",
+    "Cold food too warm",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50060138,
+   "name": "Mr Demus Fishnet Restaurant",
+   "addr": "190-09 Linden Boulevard",
+   "boro": 3,
+   "zip": "11412",
+   "d": "2026-12-07",
+   "s": 67,
+   "found": [
+    "Mice",
+    "Flies",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Juice without a proper label",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "No fridge thermometer",
+    "No certified food safety supervisor",
+    "No hand-washing sign"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50188122,
+   "name": "Hellfire Hot Chicken",
+   "addr": "28-42 Steinway Street",
+   "boro": 3,
+   "zip": "11103",
+   "d": "2026-12-08",
+   "s": 67,
+   "found": [
+    "Mice",
+    "Flies",
+    "Contaminated food",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Dishwashing not done properly",
+    "Dirty wiping cloths",
+    "Pesticide used improperly",
+    "No hand-washing sign"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50106366,
+   "name": "Fonda Garibaldi",
+   "addr": "6732 13th Avenue",
+   "boro": 2,
+   "zip": "11219",
+   "d": "2026-12-10",
+   "s": 66,
+   "found": [
+    "Roaches",
+    "Contaminated food",
+    "Cold food too warm",
+    "Conditions that attract pests",
+    "No pest control contract",
+    "Pesticide used improperly",
+    "Food thawed the wrong way",
+    "No certified food safety supervisor"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50162467,
+   "name": "Tandoori Pizza",
+   "addr": "110-11 101st Avenue",
+   "boro": 3,
+   "zip": "11419",
+   "d": "2026-12-08",
+   "s": 66,
+   "found": [
+    "Rats",
+    "Contaminated food",
+    "Cold food too warm",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Poor personal hygiene",
+    "Pesticide used improperly",
+    "Food thawed the wrong way",
+    "No certified food safety supervisor",
+    "No hand-washing sign"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50131947,
+   "name": "Island Juice and Grill",
+   "addr": "51 East 125th Street",
+   "boro": 0,
+   "zip": "10035",
+   "d": "2026-12-08",
+   "s": 60,
+   "found": [
+    "Roaches",
+    "Flies",
+    "Hand-washing sink problem",
+    "Juice without a proper label",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Utensils stored badly",
+    "Dirty wiping cloths",
+    "Worn food surface",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50161919,
+   "name": "El Quetzalito",
+   "addr": "57-25 Roosevelt Avenue",
+   "boro": 3,
+   "zip": "11377",
+   "d": "2026-12-10",
+   "s": 59,
+   "found": [
+    "Roaches",
+    "Flies",
+    "Chemicals near food",
+    "Hot food too cool",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Single-use items misused"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50185129,
+   "name": "Yuanji",
+   "addr": "40-52 Main Street",
+   "boro": 3,
+   "zip": "11354",
+   "d": "2026-12-07",
+   "s": 59,
+   "found": [
+    "Rats",
+    "Spoiled or mislabeled food",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Dishwashing not done properly"
+   ],
+   "shut": true
+  }
+ ]
+}

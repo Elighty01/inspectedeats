@@ -63,7 +63,7 @@ export function explain(p, today) {
   if (g === 'P') {
     if (w[2] == null && x) return `The city ordered this restaurant closed on ${fmtDate(x[0])} and let it reopen on ${fmtDate(x[1])}. “Grade Pending” stays up until a later visit sets the grade.`;
     if (p.h.some((h) => h[0] === w[1] && h[1][1] === 'O' && 'PZ'.includes(h[3] || '-'))) return `The city let this restaurant reopen on ${fmtDate(w[1])}. “Grade Pending” stays up until a later visit sets the grade.`;
-    return `On its return visit this restaurant scored ${pts(w[2] ?? 0)}, which is ${range(w[2] ?? 0)} range. The owner can post “Grade Pending” until a hearing settles the grade.`;
+    return `On its return visit this restaurant scored ${pts(w[2] ?? 0)}, which is in the ${range(w[2] ?? 0)} range. The owner can post “Grade Pending” until a hearing settles the grade.`;
   }
   if (g === 'N') {
     if (!k) return 'This restaurant has not had a full kitchen inspection yet, so there is nothing to grade.';

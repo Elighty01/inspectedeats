@@ -138,8 +138,10 @@ main section{margin:0 0 40px}
 .rows .who a{font-weight:700}
 .rows .who .small{display:block}
 .rows .why{font-size:.98rem}
-.rows .end{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.rows .end{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 .rows.weeks>li{grid-template-columns:minmax(0,260px) minmax(0,1fr)}
+.rows.watch>li{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 240px}
+.rows.watch .x{margin-left:12px}
 .cols .rows>li{grid-template-columns:86px minmax(0,1fr) auto}
 .side .rows>li{grid-template-columns:minmax(0,1fr) auto}
 .side .rows .d{display:none}
@@ -288,7 +290,10 @@ footer p{max-width:86ch}
   .rows .who{grid-column:1/-1;grid-row:2}
   .rows .why,.cols .rows .why{grid-column:1/-1}
   .rows .end,.cols .rows .end{grid-column:2;grid-row:1}
-  .rows.weeks>li{grid-template-columns:minmax(0,1fr)}
+  .rows.weeks>li,.rows.watch>li{grid-template-columns:minmax(0,1fr)}
+  .rows.watch .who,.rows.watch .why,.rows.watch .end{grid-column:1;grid-row:auto}
+  .rows.watch .end{justify-content:flex-start;margin-top:4px}
+  .rows.watch .x{margin-left:auto}
   .rows.weeks .who,.rows.weeks .why{grid-row:auto}
   .pair section{min-height:236px;padding:12px 8px 10px}
   .win .card{margin-top:18px}

@@ -25,9 +25,15 @@ const notes = [];
 const say = (line) => { console.log(line); notes.push(line.trim()); };
 const warn = (line) => { say(`Warning: ${line}`); if (env.GITHUB_ACTIONS) console.log(`::warning::${line}`); };
 
-async function published(file) {
+/** A file from the version that is online now. Null on the very first run, when nothing is online yet. */
+async function published(file, use) {
   if (/localhost|127\.0\.0\.1/.test(siteUrl)) return null;
-  try { return await getJson(`${siteUrl}${file}`, { tries: 2, pause: 1500, log: () => {} }); } catch { return null; }
+  try {
+    return await getJson(`${siteUrl}${file}`, { tries: 3, pause: 1500, log: () => {} });
+  } catch (e) {
+    if (e.status !== 404) warn(`The site that is online could not be read (${e.message}), so ${use}.`);
+    return null;
+  }
 }
 
 async function main() {
@@ -39,7 +45,7 @@ async function main() {
   const t = model.totals;
   say(`Restaurants: ${num(t.inspected)} inspected, ${num(t.waiting)} waiting for a first visit. Windows: ${num(t.window.A)} A, ${num(t.window.B)} B, ${num(t.window.C)} C, ${num(t.window.P)} pending, ${num(t.window.X)} closed.`);
 
-  const before = await published('data/site.json');
+  const before = await published('data/site.json', 'today’s totals were not compared with it');
   check(data, model, before, today).forEach(warn);
 
   const unknown = Object.values(model.codeInfo).filter((c) => c.r >= 80 && c.o).map((c) => c.c);
@@ -50,7 +56,7 @@ async function main() {
 
   // What is new since the version that is online now. Sent out after the new one is live.
   const key = (c) => `${c.p.id}-${c.d}`;
-  const seen = await published('data/closures.json');
+  const seen = await published('data/closures.json', 'no closures were marked as new today');
   fs.writeFileSync(path.join(outDir, 'data/closures.json'), JSON.stringify(model.closures.map(key)));
   const link = (p) => `${siteUrl}${p.page ? `r/${p.slug}-${p.id}/` : `r/?id=${p.id}`}`;
   const fresh = seen ? model.closures.filter((c) => !seen.includes(key(c)) && c.d >= addDays(model.through, -30)) : [];

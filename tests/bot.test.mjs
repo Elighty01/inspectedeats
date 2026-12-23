@@ -4,14 +4,14 @@ import { titleCase, street, address, slugify, repair } from '../bot/names.mjs';
 import { typeCode, actionCode, isoDate, windowState, buildModel } from '../bot/model.mjs';
 import { describe } from '../bot/violations.mjs';
 import { chainOf } from '../bot/chains.mjs';
-import { check, BadData } from '../bot/checks.mjs';
+import { check, contradictions, BadData } from '../bot/checks.mjs';
 import { csv } from '../bot/csv.mjs';
 import { sundayOnOrBefore, snapshot } from '../bot/weekly.mjs';
 import { leadRows, leadsCsv } from '../bot/leads.mjs';
 import { closureMessages, after } from '../bot/after.mjs';
 import { fetchAll, getJson } from '../bot/fetch.mjs';
 import { fmtDate, fmtSpan, range, searchWords, list } from '../site/shared/format.mjs';
-import { fixture, TODAY } from './fixture.mjs';
+import { fixture, place, FIRST, REOPEN, SHUT, OPEN, TODAY } from './fixture.mjs';
 
 const visit = (d, t, s, g = '', a = 'V', v = []) => ({ d, t, s, g, a, v });
 
@@ -145,13 +145,28 @@ test('two reports of one closure are joined, and each pest is counted once per r
 test('bad data stops the update', () => {
   const row = { camis: '1', dba: 'X', inspection_date: '2026-12-01', inspection_type: 'x', score: '1', violation_code: '04L', violation_description: 'mice', latitude: '40' };
   const good = { rows: Array(200000).fill(row), meta: { expected: 200000 } };
-  const model = { codeInfo: Array(80).fill({}), through: '2026-12-19', totals: { inspected: 27000, window: { A: 20000 } } };
+  const model = { codeInfo: Array(80).fill({}), through: '2026-12-19', places: [], tools: {}, totals: { inspected: 27000, window: { A: 20000, B: 1700 } } };
   assert.deepEqual(check(good, model, { inspected: 26900, through: '2026-12-18' }, TODAY), []);
   assert.throws(() => check({ ...good, rows: [] }, model, null, TODAY), BadData);
   assert.throws(() => check({ ...good, meta: { expected: 300000 } }, model, null, TODAY), /incomplete/);
   assert.throws(() => check(good, { ...model, totals: { inspected: 20000, window: { A: 15000 } } }, { inspected: 27000 }, TODAY), /changed by/);
   assert.throws(() => check({ ...good, rows: Array(200000).fill({ ...row, score: undefined }) }, model, null, TODAY), /score/);
+  assert.throws(() => check(good, model, { inspected: 26900, window: { A: 20100, B: 3000 } }, TODAY), /with a B went from 3,000 to 1,700/);
   assert.equal(check(good, { ...model, through: '2026-11-01' }, null, TODAY).length, 1, 'old data is a warning, not a stop');
+});
+
+test('a label the city has reworded stops the update', () => {
+  const rows = Array.from({ length: 60 }, (_, i) => place(`PLACE ${i}`, i % 3
+    ? [['2026-12-10', FIRST, 10, 'A', ['04L']]]
+    : [['2026-12-07', FIRST, 50, '', ['04K', '02G'], SHUT], ['2026-12-10', REOPEN, 3, 'P', ['10F'], OPEN]])).flat();
+  const found = (field, from, to) => {
+    const changed = rows.map((r) => (r[field]?.includes(from) ? { ...r, [field]: r[field].replace(from, to) } : r));
+    return contradictions(buildModel({ rows: changed, zipNames: {}, today: TODAY }));
+  };
+  assert.deepEqual(found('dba', 'nothing', ''), [], 'ordinary records raise no alarm');
+  assert.match(found('action', 'Establishment Closed by DOHMH', 'Closed by the Health Department')[0], /20 of 20 restaurants that reopened have no closure on record/);
+  assert.match(found('inspection_type', 'Cycle Inspection', 'Routine Inspection')[0], /Only 0 of 60 restaurants have a scored inspection/);
+  assert.match(found('violation_description', 'Evidence of mice or live mice', 'Evidence of mouse activity')[0], /Only 20 of 60 citations under the city's pest codes/);
 });
 
 test('downloads are retried, and wrong questions are not', async () => {

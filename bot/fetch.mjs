@@ -22,7 +22,7 @@ export async function getJson(url, { token, tries = 6, log = console.log, pause 
       if (res.ok) return await res.json();
       last = new Error(`The city's data service answered ${res.status}`);
       // 4xx other than "slow down" means the question itself is wrong: no point repeating it.
-      if (res.status >= 400 && res.status < 500 && ![403, 408, 429].includes(res.status)) throw Object.assign(last, { final: true });
+      if (res.status >= 400 && res.status < 500 && ![403, 408, 429].includes(res.status)) throw Object.assign(last, { final: true, status: res.status });
     } catch (e) {
       last = e;
       if (e.final) throw e;

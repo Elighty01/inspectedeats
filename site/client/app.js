@@ -1,8 +1,11 @@
-// Runs on every page: search suggestions, watchlist buttons, sharing, list filters.
+// Runs on every page: search suggestions, the storefront, watchlist buttons, sharing, list filters.
 import { esc } from '../shared/format.mjs';
 import { tile } from '../shared/place.mjs';
 import { base, findPlaces, findAreas, lineUrl, lineWhere } from './find.js';
 import { saved, toggle } from './saved.js';
+import { wireShops, flyToWatchlist } from './shop.js';
+
+wireShops();
 
 // ---- Search suggestions ----------------------------------------------------
 let n = 0;
@@ -64,16 +67,17 @@ for (const input of document.querySelectorAll('input[data-suggest]')) {
 
 // ---- Watchlist and share buttons ---------------------------------------------
 export function wireButtons(scope = document) {
+  const say = (b, words) => { (b.querySelector('span') || b).textContent = words; };
   for (const b of scope.querySelectorAll('[data-watch]')) {
     const draw = () => {
       const on = saved().some((x) => x.i === Number(b.dataset.watch));
-      b.textContent = on ? 'On your watchlist' : 'Add to watchlist';
+      say(b, on ? 'On your watchlist' : 'Add to watchlist');
       b.setAttribute('aria-pressed', String(on));
     };
     draw();
     b.addEventListener('click', () => {
-      if (!toggle({ i: Number(b.dataset.watch), n: b.dataset.name, d: b.dataset.d || '' })) b.textContent = 'Your browser blocked saving';
-      else draw();
+      if (!toggle({ i: Number(b.dataset.watch), n: b.dataset.name, d: b.dataset.d || '' })) say(b, 'Your browser blocked saving');
+      else { draw(); if (b.getAttribute('aria-pressed') === 'true') flyToWatchlist(b); }
     });
   }
   for (const b of scope.querySelectorAll('[data-share]')) {
@@ -83,16 +87,47 @@ export function wireButtons(scope = document) {
       try {
         if (navigator.share) { await navigator.share({ title: document.title, url }); return; }
         await navigator.clipboard.writeText(url);
-        b.textContent = 'Link copied';
+        say(b, 'Link copied');
       } catch (e) {
         if (e.name === 'AbortError') return;
-        b.textContent = 'Copy the address above to share';
+        say(b, 'Copy the address above to share');
       }
-      setTimeout(() => { b.textContent = 'Share'; }, 2500);
+      setTimeout(() => say(b, 'Share'), 2500);
     });
   }
 }
 wireButtons();
+
+// ---- Inspection history: a column opens its visit in the list below ---------------
+export function wireHistory(scope = document) {
+  scope.querySelectorAll('.plot a[href^="#v"]').forEach((a) => a.addEventListener('click', (e) => {
+    const visit = document.getElementById(a.hash.slice(1));
+    if (!visit) return;
+    e.preventDefault();
+    if ('open' in visit) visit.open = true;
+    document.querySelectorAll('.visit.here').forEach((v) => v.classList.remove('here'));
+    visit.classList.add('here');
+    visit.scrollIntoView({ block: 'center' });
+    visit.querySelector('summary')?.focus({ preventScroll: true });
+  }));
+}
+wireHistory();
+
+// ---- Moving between pages: the name you pressed travels to the top of the next page --------
+const named = (href) => { const u = new URL(href); return [...document.querySelectorAll('main a[href]')].find((a) => a.href === u.href && /\/r\//.test(u.pathname) && a.getBoundingClientRect().bottom > 0 && a.getBoundingClientRect().top < innerHeight); };
+addEventListener('pageswap', (e) => {
+  const a = e.viewTransition && e.activation?.entry?.url && named(e.activation.entry.url);
+  if (!a) return;
+  a.style.viewTransitionName = 'place';
+  e.viewTransition.finished.finally(() => { a.style.viewTransitionName = ''; });
+});
+addEventListener('pagereveal', (e) => {
+  const from = e.viewTransition && globalThis.navigation?.activation?.from?.url;
+  const a = from && !document.querySelector('.place-top h1') && named(from);
+  if (!a) return;
+  a.style.viewTransitionName = 'place';
+  e.viewTransition.finished.finally(() => { a.style.viewTransitionName = ''; });
+});
 
 // ---- Borough filter on lists -----------------------------------------------------
 for (const f of document.querySelectorAll('[data-filter]')) {

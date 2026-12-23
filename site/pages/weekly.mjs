@@ -1,6 +1,7 @@
 // Weekly reports, written by the bot from the permanent weekly records.
 import { esc, num, plural, fmtDate, fmtSpan, time, list as join, inBorough, BOROUGHS, pts } from '../shared/format.mjs';
 import { chip, tile } from '../shared/place.mjs';
+import { corner, orders } from './art.mjs';
 
 const change = (now, before, what) => {
   if (before == null || (!now && !before)) return '';
@@ -25,7 +26,7 @@ export function weekly(kit) {
     const pestTotal = Object.entries(w.pests).filter(([, n]) => n).map(([k, n]) => `${k} at ${num(n)}`);
     const worst = w.top[0];
     return {
-      path: `weekly/${w.to}/`, og: 'closed', title: `NYC restaurant closures and inspections, ${span}`,
+      path: `weekly/${w.to}/`, og: 'closed', field: 'rose', art: corner(w.closures.map((c) => [live.get(c.id)?.name || c.name, !c.re])), title: `NYC restaurant closures and inspections, ${span}`,
       desc: `${plural(w.closures.length, 'New York City restaurant')} ordered closed from ${span}. The list, the reasons, the highest scores and where inspectors found pests.`,
       hero: `${crumbs([['Weekly reports', 'weekly/']])}<h1>${plural(w.closures.length, 'restaurant')} ordered closed, ${span}</h1><p class="lead">City inspectors made ${num(w.visits)} full kitchen inspections and shut ${plural(w.closures.length, 'restaurant')}${change(w.closures.length, prev?.closures.length, '')}.</p>`,
       body: `<div class="prose"><p>${most.n ? `${inBorough(most.j)[0].toUpperCase() + inBorough(most.j).slice(1)} had the most closures, with ${num(most.n)}. ` : ''}${reopened ? `By the time this report was written, ${num(reopened)} of the closed restaurants had been allowed to reopen. ` : ''}${w.first ? `Of ${num(w.first)} first visits, ${Math.round((w.firstA / w.first) * 100)}% earned an A on the spot. ` : ''}${pestTotal.length ? `Inspectors recorded ${join(pestTotal)} restaurants.` : ''}</p>${worst ? `<p>The highest score of the week was ${pts(worst.s)}, at ${live.get(worst.id) ? `<a href="${href(live.get(worst.id))}">${esc(worst.name)}</a>` : esc(worst.name)} in ${inBorough(worst.boro)}. Anything from 28 points up is in the C range.</p>` : ''}</div>
@@ -37,7 +38,7 @@ export function weekly(kit) {
     };
   });
   const index = {
-    path: 'weekly/', og: 'closed', title: 'Weekly NYC restaurant closure reports',
+    path: 'weekly/', og: 'closed', art: orders(weeks.map((w) => [num(w.closures.length), `closed, ${fmtSpan(w.from, w.to).replace(/, \d{4}$/, '')}`, ''])), title: 'Weekly NYC restaurant closure reports',
     desc: 'Every week’s New York City restaurant closures, highest inspection scores and pest findings, with links to each restaurant.',
     hero: `${crumbs([])}<h1>Weekly reports</h1><p class="lead">Who was closed, who scored worst and what turned up, one page a week. New reports come out on Thursdays.</p>`,
     body: `<ul class="rows weeks">${weeks.map((w) => `<li><span class="who"><a href="${base}weekly/${w.to}/">${fmtSpan(w.from, w.to)}</a></span><span class="why">${plural(w.closures.length, 'closure')} from ${num(w.visits)} full inspections</span></li>`).join('')}</ul><p class="small">Latest week ends ${fmtDate(weeks[0].to)}.</p>`,

@@ -10,6 +10,7 @@
 //  r repeat problems: [code, times, bits], nb nearby, pg has a ready-made page
 
 import { esc, time, fmtDate, range, pts, plural, list, lower, phone, placeUrl, BOROUGHS, toDay, isOld } from './format.mjs';
+import { storefront, stairs } from './shop.mjs';
 
 export const WINDOW = {
   A: 'Grade A', B: 'Grade B', C: 'Grade C',
@@ -34,22 +35,24 @@ export const chip = (s) => (s == null ? '<span class="chip">No score</span>' : `
 /** Explains the two marks at the end of each line in a list. */
 export const KEY = `<p class="key">${tile('A')} the card in the window ${chip(28)} the latest inspection, fewer is better</p>`;
 
-/** The two halves of the story: the card in the window, and the latest kitchen inspection. */
-export function pair({ w, k, items = [], more = 0, foot }) {
-  const letter = 'ABC'.includes(w[0])
-    ? `<span class="letter">${w[0]}</span>`
-    : `<span class="letter words">${esc(w[0] === 'X' ? 'Closed' : WINDOW[w[0]])}</span>`;
-  const winFoot = foot?.[0] ?? (w[0] === 'X' ? `Ordered ${fmtDate(w[1], true)}` : w[1] ? `Since ${fmtDate(w[1], true)}` : 'No card yet');
-  const body = k
-    ? `<p class="points r-${range(k[2])}"><b>${k[2]}</b> ${k[2] === 1 ? 'point' : 'points'}</p>
-       <p class="scale">${range(k[2])} range</p>
-       ${items.length ? `<ul>${items.map((t) => `<li>${esc(t)}</li>`).join('')}${more ? `<li class="more">and ${more} more</li>` : ''}</ul>` : '<p class="none">No violations found</p>'}`
-    : '<p class="none">No full inspection on record yet</p>';
-  const kitFoot = foot?.[1] ?? (k ? `Inspected ${fmtDate(k[0], true)}` : 'Waiting for a first visit');
-  return `<div class="pair">
-<section class="win w-${w[0]}"><h2>In the window</h2><div class="card">${letter}</div><p>${winFoot}</p></section>
-<section class="kit"><h2>In the kitchen</h2><div class="hang"><div class="ticket">${body}</div></div><p>${kitFoot}</p></section>
-</div>`;
+/** The colour the page stands on: how the latest inspection went, or grey when that is old news. */
+export function fieldOf(p, today) {
+  if (p.w[0] === 'X') return 'rose';
+  if (!p.k || (p.gp && isOld(p.k[0], today))) return 'stone';
+  return { A: 'mint', B: 'amber', C: 'coral' }[range(p.k[2])];
+}
+
+/** The whole story in one line. */
+export function verdict(p, today) {
+  const { w: [g, since, score], k, x } = p;
+  if (g === 'X') return `Ordered closed on ${fmtDate(since)}.`;
+  if (p.gp && isOld(k[0], today)) return `The last inspection on record is from ${fmtDate(k[0]).replace(/ \d+,/, '')}.`;
+  if (p.gp) return `The card says ${g}. The latest inspection was in the ${range(k[2])} range.`;
+  if (g === 'P') return score == null && x ? 'Open again after a closure, with the grade pending.' : k ? `Grade pending, after ${pts(k[2])} at the latest inspection.` : 'The grade is pending.';
+  if (g === 'N') return k ? `No grade yet. The latest inspection gave ${pts(k[2])}.` : 'No full inspection yet.';
+  if (k?.[2] === 0) return 'A perfect latest inspection: 0 points.';
+  if (k && range(k[2]) === g) return `The card says ${g}, and the latest inspection agrees.`;
+  return k ? `The card says ${g}. The latest inspection gave ${pts(k[2])}.` : `The card says ${g}.`;
 }
 
 /** One plain sentence or two on why the card says what it says, and a warning when the record is old. */
@@ -90,37 +93,46 @@ function why(p, today) {
   return `The city gave this grade on ${fmtDate(w[1])}. Fewer points is better: 0 to 13 is an A, 14 to 27 is a B, and 28 or more is a C.`;
 }
 
-const violation = (c, info, base) => `<li class="${info.crit ? 'crit' : ''}"><h3>${esc(info.t)}</h3><p>${esc(info.x)}</p><p class="small">${info.crit ? '<b>Critical violation.</b> ' : ''}City code ${c === info.c ? `<a href="${base}violations/#c${esc(c)}">${esc(c)}</a>` : esc(info.c)}</p></li>`;
+const icon = (base, name) => `<svg class="icon" aria-hidden="true"><use href="${base}img/icons.svg#${name}"/></svg>`;
+const violation = (c, info, base) => `<li class="${info.crit ? 'crit' : ''}">${icon(base, `k-${info.k || 'paper'}`)}<h3>${esc(info.t)}</h3><p>${esc(info.x)}</p><p class="small">${info.crit ? '<b>Critical violation.</b> ' : ''}City code ${c === info.c ? `<a href="${base}violations/#c${esc(c)}">${esc(c)}</a>` : esc(info.c)}</p></li>`;
 
+/** The points over the years, as columns. Each one leads to that visit in the list below. */
 function history(p) {
-  const full = p.h.filter(isFull).slice(0, 10).reverse();
+  const full = p.h.map((h, i) => ({ h, i })).filter(({ h }) => isFull(h)).slice(0, 10).reverse();
   if (full.length < 2) return '';
-  const top = Math.max(40, ...full.map((h) => h[2]));
+  const top = Math.max(40, ...full.map(({ h }) => h[2]));
   const at = (n) => `${((n / top) * 100).toFixed(1)}%`;
-  const bars = full.map((h) => {
+  const bars = full.map(({ h, i }) => {
     const shut = h[4] === 'X' || h[4] === 'Y';
     const [y, m] = h[0].split('-');
     const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1];
-    return `<li><span class="bar r-${range(h[2])}" style="height:max(3px,${at(h[2])})"><b>${h[2]}</b>${shut ? '<i>Closed</i>' : ''}</span><span class="when">${mon}<br>${y}</span></li>`;
+    return `<li><a class="bar r-${range(h[2])}" href="#v${i}" style="height:max(3px,${at(h[2])})" aria-label="${fmtDate(h[0])}: ${pts(h[2])}${shut ? ', ordered closed' : ''}"><b>${h[2]}</b>${shut ? '<i>Closed</i>' : ''}</a><span class="when" aria-hidden="true">${mon}<br>${y}</span></li>`;
   }).join('');
-  return `<figure class="hist"><div class="plot" aria-hidden="true"><span class="band" style="bottom:${at(13.5)}">A up to 13</span><span class="band" style="bottom:${at(27.5)}">B up to 27</span><ol>${bars}</ol></div>
-<figcaption>Points at each full inspection, oldest to newest. Lower is better.</figcaption></figure>`;
+  return `<figure class="hist"><div class="plot"><span class="band" style="bottom:${at(13.5)}" aria-hidden="true">A up to 13</span><span class="band" style="bottom:${at(27.5)}" aria-hidden="true">B up to 27</span><ol>${bars}</ol></div>
+<figcaption>Points at each full inspection, oldest to newest. Lower is better. Press a column to see that visit.</figcaption></figure>`;
 }
 
 function visits(p, codes) {
-  return `<div class="visits">${p.h.map((h) => {
+  return `<div class="visits">${p.h.map((h, i) => {
     const [d, t, s, g, a, vs] = h;
     const tag = a === 'X' || a === 'Y' ? '<span class="tile t-X">Closed</span>'
       : a === 'O' ? '<span class="note">Allowed to reopen</span>'
       : 'ABC'.includes(g || '-') ? `<span class="tile t-${g}">${g}</span>`
       : g === 'P' || g === 'Z' ? '<span class="tile t-P">Pending</span>' : '';
     const head = `<span class="d">${time(d)}</span><span class="n">${visitName(t)}</span>${s != null && isRoutine(t) ? chip(s) : '<span></span>'}${tag || '<span></span>'}`;
-    if (!vs.length) return `<div class="visit"><p>${head}</p></div>`;
-    return `<details class="visit"><summary>${head}</summary><ul>${vs.map((c) => { const v = codes[c] || {}; return `<li>${esc(v.t || `Code ${c}`)}${v.crit ? ' <span class="note">critical</span>' : ''}</li>`; }).join('')}</ul></details>`;
+    if (!vs.length) return `<div class="visit" id="v${i}"><p>${head}</p></div>`;
+    return `<details class="visit" id="v${i}"><summary>${head}</summary><ul>${vs.map((c) => { const v = codes[c] || {}; return `<li>${esc(v.t || `Code ${c}`)}${v.crit ? ' <span class="note">critical</span>' : ''}</li>`; }).join('')}</ul></details>`;
   }).join('')}</div>`;
 }
 
-const share = (label, value) => `<li><span>${label}</span><span class="track"><i style="width:${value}%"></i></span><b>${value}%</b></li>`;
+/** What the score means: where it stands on the city's scale, and against other restaurants. */
+function meter(p, area) {
+  const { k, q } = p;
+  if (!k) return '';
+  const cmp = !q ? '' : q[1] <= 1 ? ' Nearly every restaurant in the city did better at its latest inspection.'
+    : ` At its latest inspection this place did better than ${q[1]}% of the city’s restaurants${q[0] != null ? ` and ${q[0]}% of those in ${area ? `${area} (${p.z})` : `ZIP code ${p.z}`}` : ''}.`;
+  return `<section class="meter"><h2>What ${pts(k[2])} means</h2>${stairs(k[2])}<p>Inspectors add points for every violation, so fewer is better.${cmp}</p></section>`;
+}
 
 /**
  * The whole record.
@@ -138,13 +150,17 @@ export function placeView(p, { base, codes, today, through, report }) {
   const area = p.zn || '';
 
   const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${base}">Home</a> <a href="${base}${boro.slug}/">${boro.name}</a>${p.zp ? ` <a href="${base}zip/${p.z}/">${esc(area || 'ZIP')} ${p.z}</a>` : ''}</nav>`;
+  const g = w[0];
+  const card = 'ABC'.includes(g) ? `Grade ${g}` : g === 'X' ? 'Ordered closed' : WINDOW[g];
   const hero = `${crumbs}
-<div class="place-top"><div>
+<div class="place-top"><div class="say">
 <h1>${esc(p.n)}</h1>
 <p class="where">${p.a ? `${esc(p.a)}, ` : ''}${boro.name}${p.z ? ` ${p.z}` : ''}${p.c ? `<br>${esc(p.c)}` : ''}</p>
-<p class="why">${explain(p, today)}</p>
-<p class="acts"><button type="button" class="btn" data-watch="${p.i}" data-d="${p.h[0]?.[0] || ''}" data-name="${esc(p.n)}">Add to watchlist</button> <button type="button" class="btn plain" data-share>Share</button></p>
-</div>${pair({ w, k, items: ordered.slice(0, 3).map((c) => info(c).s), more: Math.max(0, ordered.length - 3) })}</div>`;
+<p class="verdict">${verdict(p, today)}</p>
+</div><div class="scenebox">${storefront({ sign: p.n, g, points: k ? k[2] : null, r: k ? range(k[2]) : '', items: ordered.slice(0, 3).map((c) => info(c).s), more: Math.max(0, ordered.length - 3) })}
+<div class="facts2"><div><strong>In the window</strong><p>${card}${w[1] ? `${g === 'X' ? '' : ' since'} ${fmtDate(w[1], true)}` : ''}</p></div><div><strong>In the kitchen</strong><p>${k ? `${pts(k[2])}, inspected ${fmtDate(k[0], true)}` : 'Waiting for a first full inspection'}</p></div></div></div><div class="more-say"><p class="why">${explain(p, today)}</p>
+<p class="acts"><button type="button" class="btn" data-watch="${p.i}" data-d="${p.h[0]?.[0] || ''}" data-name="${esc(p.n)}">${icon(base, 'saved')}<span>Add to watchlist</span></button> <button type="button" class="btn plain" data-share>${icon(base, 'share')}<span>Share</span></button></p>
+</div></div>`;
 
   const shutThen = kv && (kv[4] === 'X' || kv[4] === 'Y');
   const later = k ? p.h.filter((h) => h[0] > k[0] && (h[4] === 'O' || h[4] === 'Y')) : [];
@@ -153,8 +169,6 @@ export function placeView(p, { base, codes, today, through, report }) {
 ${ordered.length ? `<ul class="vio">${ordered.map((c) => violation(c, info(c), base)).join('')}</ul>` : ''}</section>` : '';
 
   const repeats = p.r?.length ? `<section><h2>Problems that keep coming back</h2><ul class="reps">${p.r.map(([c, n, bits]) => `<li><span>${esc(info(c).t)}</span><span class="bits" aria-hidden="true">${[...bits].map((b) => `<i${b === '1' ? ' class="on"' : ''}></i>`).join('')}</span><span class="small">${n} of the last ${bits.length} visits</span></li>`).join('')}</ul></section>` : '';
-
-  const cmp = p.q && (p.q[0] != null || p.q[1] != null) ? `<section><h2>How it compares</h2><p>Share of restaurants it scored better than at the latest visit.</p><ul class="cmp">${p.q[0] != null ? share(esc(area ? `${area} (${p.z})` : `ZIP ${p.z}`), p.q[0]) : ''}${share('All of New York City', p.q[1])}</ul></section>` : '';
 
   const near = p.nb?.length ? `<section><h2>Close by, with a good recent visit</h2><ul class="near">${p.nb.map(([i, n, u, a, s, m]) => `<li><a href="${placeUrl(base, i, u, 1)}">${esc(n)}</a><span class="small">${esc(a)}, ${Math.max(1, Math.round(m / 80))} min walk</span><span>${tile('A')} ${chip(s)}</span></li>`).join('')}</ul></section>` : '';
 
@@ -167,9 +181,9 @@ ${p.ch ? `<dt>Chain</dt><dd><a href="${base}chain/${p.ch[1]}/">All ${esc(p.ch[0]
 <dt>City record</dt><dd><a href="https://data.cityofnewyork.us/resource/43nn-pn8j.json?camis=${p.i}" rel="noopener">Number ${p.i}</a></dd></dl></section>`;
 
   const main = `<div class="cols"><div>
-${found}<!--ad-->
+${meter(p, esc(area))}${found}<!--ad-->
 <section><h2>Inspection history</h2>${history(p)}${visits(p, codes)}</section>
-</div><div class="side">${repeats}${cmp}${near}${facts}
+</div><div class="side">${repeats}${near}${facts}
 <p class="small src">From New York City Health Department records with inspections through ${fmtDate(through, true)}. Conditions can change after a visit. ${report(p)}</p></div></div>`;
   return { hero, main };
 }

@@ -4,7 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { esc, fmtDate, addDays, BOROUGHS, searchWords, plural, pts, fmtSpan, inBorough, range } from './shared/format.mjs';
-import { placeView, placeMeta } from './shared/place.mjs';
+import { placeView, placeMeta, fieldOf } from './shared/place.mjs';
 import { makeKit } from './layout.mjs';
 import { compact, line } from '../bot/compact.mjs';
 import { csv } from '../bot/csv.mjs';
@@ -31,7 +31,7 @@ export function build({ model, weeks, settings, siteUrl, outDir, zipNames, repo 
   };
 
   // ---- Styles, scripts, pictures -----------------------------------------
-  const css = fs.readFileSync(path.join(HERE, 'styles.css'), 'utf8');
+  const css = fs.readdirSync(path.join(HERE, 'styles')).sort().map((f) => fs.readFileSync(path.join(HERE, 'styles', f), 'utf8')).join('\n');
   const scripts = {};
   for (const dir of ['client', 'shared']) {
     for (const f of fs.readdirSync(path.join(HERE, dir))) {
@@ -71,7 +71,7 @@ export function build({ model, weeks, settings, siteUrl, outDir, zipNames, repo 
     const { title, desc } = placeMeta(rec, codes);
     const file = `r/${p.slug}-${p.id}/`;
     write(`${file}index.html`, kit.layout({
-      path: file, title, desc, hero, index: p.indexed,
+      path: file, title, desc, hero, index: p.indexed, field: fieldOf(rec, model.today),
       body: main.replace('<!--ad-->', kit.sponsor('restaurant') + kit.ad()),
       og: sharePicture(p),
       ld: [{

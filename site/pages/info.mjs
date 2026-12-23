@@ -1,7 +1,9 @@
 // Tools, guides, and the pages about the site itself.
 import { esc, num, fmtDate, addDays, fmtSpan, BOROUGHS, phone, plural, time } from '../shared/format.mjs';
 import { PESTS } from '../../bot/violations.mjs';
-import { GAP_PICTURE } from './lists.mjs';
+import { explainer } from './explain.mjs';
+import { stairs } from '../shared/shop.mjs';
+import { orders } from './art.mjs';
 
 const OFFICIAL = {
   grade: 'https://www.nyc.gov/assets/doh/downloads/pdf/rii/how-we-score-grade.pdf',
@@ -15,11 +17,11 @@ export function tools(kit) {
   const { crumbs, base } = kit;
   const needsJs = '<noscript><p>This page needs JavaScript. You can still browse by <a href="' + base + 'closures/">recent closures</a> or borough.</p></noscript>';
   return [{
-    path: 'search/', script: 'search', index: false, search: false, og: 'home', title: 'Search restaurants', desc: 'Search every New York City restaurant inspection record.',
+    path: 'search/', script: 'search', field: 'sky', index: false, search: false, og: 'home', title: 'Search restaurants', desc: 'Search every New York City restaurant inspection record.',
     hero: `${crumbs([])}<h1>Find a restaurant</h1><form class="find" id="find" role="search"><input type="search" id="q" name="q" placeholder="Restaurant, area or ZIP" aria-label="Search by restaurant, neighborhood or ZIP" autocomplete="off"><button class="btn">Search</button></form>`,
     body: `<div id="out" aria-live="polite"><p>Type at least two letters of a restaurant’s name. Add part of the street to narrow it down, for example “joes pizza carmine”.</p></div>${needsJs}`,
   }, {
-    path: 'near-me/', script: 'near', og: 'home', title: 'Restaurant inspections near me in NYC', desc: 'See health inspection results for the New York City restaurants closest to you, sorted by distance or by score.',
+    path: 'near-me/', script: 'near', og: 'home', field: 'sky', title: 'Restaurant inspections near me in NYC', desc: 'See health inspection results for the New York City restaurants closest to you, sorted by distance or by score.',
     hero: `${crumbs([])}<h1>Restaurants near you</h1><p class="lead">See the closest kitchens and what the inspector found.</p><p class="acts"><button class="btn" id="go" type="button">Use my location</button></p>`,
     body: `<div id="out" aria-live="polite"><p>Your exact location stays on your device. Your browser uses it to work out which restaurants are closest.</p></div>${needsJs}`,
   }, {
@@ -27,7 +29,7 @@ export function tools(kit) {
     hero: `${crumbs([])}<h1>My watchlist</h1><p class="lead">Places you saved, with anything new since your last visit.</p>`,
     body: `<div id="out" aria-live="polite"><p>Loading your list.</p></div>${needsJs}`,
   }, {
-    path: 'r/', script: 'place', index: false, og: 'record', title: 'Restaurant record', desc: 'Health inspection record for a New York City restaurant.',
+    path: 'r/', script: 'place', field: 'stone', index: false, og: 'record', title: 'Restaurant record', desc: 'Health inspection record for a New York City restaurant.',
     hero: `<div id="hero"><h1>Opening the record</h1></div>`, body: `<div id="out"></div>${needsJs}`,
   }];
 }
@@ -40,10 +42,11 @@ export function guides(kit) {
   return [{
     path: 'how-grades-work/', og: 'gap', title: 'How NYC restaurant grades work',
     desc: 'What A, B, C and Grade Pending mean, why an A can stay in the window after a bad inspection, and how often New York City inspects each restaurant.',
-    hero: `<div class="home-top inner"><div>${crumbs([])}<h1>How New York’s restaurant grades work</h1><p class="lead">Fewer points is better. The letter in the window can lag behind the kitchen by ${m.wait && m.wait.median < 45 ? 'weeks' : 'months'}.</p></div>${GAP_PICTURE}</div>`,
-    body: prose(`<h2>Points become letters</h2>
-<p>Inspectors arrive without warning and add points for each violation, with more points for more serious ones.</p>
-<ul class="ranges"><li class="r-A"><b>A</b> 0 to 13 points</li><li class="r-B"><b>B</b> 14 to 27 points</li><li class="r-C"><b>C</b> 28 points or more</li></ul>
+    art: orders([['0 to 13', 'points is an A', 'A'], ['14 to 27', 'points is a B', 'B'], ['28 up', 'points is a C', 'C']]),
+    hero: `${crumbs([])}<h1>How New York’s restaurant grades work</h1><p class="lead">Fewer points is better. The letter in the window can lag behind the kitchen by ${m.wait && m.wait.median < 45 ? 'weeks' : 'months'}.</p>`, script: 'try',
+    body: explainer(kit) + prose(`<h2>Points become letters</h2>
+<p>Inspectors arrive without warning and add points for each violation, with more points for more serious ones. The typical score at a latest inspection is ${m.totals.median}.</p>
+${stairs(m.totals.median ?? 0)}
 <h2>One round, two visits</h2>
 <ol class="steps"><li><b>First visit.</b> Under 14 points earns an A right away. With 14 or more, the restaurant gets a score but no new grade, and the card from the last round stays in the window.</li>
 <li><b>Return visit.</b> The city comes back unannounced, no sooner than a week later. This score sets the grade.</li>

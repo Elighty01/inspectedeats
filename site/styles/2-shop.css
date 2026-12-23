@@ -1,0 +1,138 @@
+/* The storefront: a small building made of flat pieces standing in 3D space.
+   Sizes are in --u, one 440th of the picture's width, so it scales as a whole.
+   --door runs from 0 (shut) to 1 (open). --rx and --ry turn the building, and --sy
+   adds a little turn as the page scrolls on a phone.
+   Two .scene layers turn together: the building, then what sticks out in front of it.
+   Browsers sort the pieces of one layer by depth, and get it wrong when there are too many.
+   A piece either holds other pieces or has a colour of its own, never both: Chrome
+   leaves parts of it unpainted on phones otherwise. */
+@property --door{syntax:"<number>";inherits:true;initial-value:1}
+@property --rx{syntax:"<angle>";inherits:true;initial-value:-7deg}
+@property --ry{syntax:"<angle>";inherits:true;initial-value:-17deg}
+@property --sy{syntax:"<angle>";inherits:true;initial-value:0deg}
+
+.shop{margin:0;container-type:inline-size;width:100%;max-width:580px;--door:1;--rx:-7deg;--ry:-17deg;--sy:0deg}
+.stage{--u:calc(100cqw / 440);position:relative;height:calc(406*var(--u));perspective:calc(1300*var(--u));perspective-origin:50% 26%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.scene,.scene *{position:absolute;box-sizing:border-box}
+.scene{left:calc(24*var(--u));top:calc(34*var(--u));width:calc(400*var(--u));height:calc(318*var(--u));transform-style:preserve-3d;transform-origin:50% 50% calc(-60*var(--u));transform:translateZ(calc(-96*var(--u))) rotateX(var(--rx)) rotateY(calc(var(--ry) + var(--sy)))}
+
+/* Ground: a slab of sidewalk under the whole building, with a curb, and the shadow it throws on the page */
+.ground{left:calc(-13*var(--u));top:100%;width:calc(426*var(--u));height:calc(276*var(--u));transform-origin:0 0;transform:translateZ(calc(-150*var(--u))) rotateX(90deg);transform-style:preserve-3d}
+.ground b{inset:0;background:linear-gradient(90deg,rgba(255,255,255,.35),transparent 40%),repeating-linear-gradient(90deg,#aebbb4 0 calc(1.2*var(--u)),transparent 0 calc(106.5*var(--u))),linear-gradient(#aebbb4,#aebbb4) 0 calc(217*var(--u))/100% calc(1.2*var(--u)) no-repeat,#dfe6e2}
+.ground::before{content:"";position:absolute;left:0;top:100%;width:100%;height:calc(13*var(--u));transform-origin:0 0;transform:rotateX(-90deg);background:linear-gradient(#b9c5bf,#93a39b)}
+.ground::after{content:"";position:absolute;inset:40% -5% -14%;transform:translateZ(calc(-13*var(--u)));background:radial-gradient(closest-side,rgba(20,30,10,.42),rgba(20,30,10,.16) 62%,transparent);filter:blur(calc(7*var(--u)))}
+.ground i{top:0;width:calc(13*var(--u));height:100%;background:#8d9d95}
+.ground i:first-of-type{right:100%;transform-origin:100% 0;transform:rotateY(-90deg)}
+.ground i:last-of-type{left:100%;transform-origin:0 0;transform:rotateY(90deg);background:#7d8e86}
+/* Light that falls out of the open door */
+.ground b::after{content:"";position:absolute;left:calc(141*var(--u));top:calc(150*var(--u));width:calc(256*var(--u));height:calc(126*var(--u));background:linear-gradient(rgba(255,226,130,.95),rgba(255,214,92,0));clip-path:polygon(19% 0,95% 0,100% 100%,0 100%);opacity:var(--door)}
+
+/* Walls and roof, and a dark back wall so that no gap ever shows the page behind */
+.scene:first-child::before{content:"";position:absolute;inset:0;transform:translateZ(calc(-149*var(--u)));background:#24352f}
+.wall{top:0;width:calc(151*var(--u));height:100%;background:repeating-linear-gradient(#0000 0 calc(9*var(--u)),rgba(0,0,0,.16) 0 calc(10*var(--u))),linear-gradient(90deg,#8d3d2c,#74301f)}
+.wall.r{left:100%;transform-origin:0 0;transform:translateZ(calc(1*var(--u))) rotateY(90deg)}
+.wall.l{right:100%;transform-origin:100% 0;transform:translateZ(calc(1*var(--u))) rotateY(-90deg);filter:brightness(1.18)}
+.roof{left:calc(-5*var(--u));bottom:100%;width:calc(410*var(--u));height:calc(158*var(--u));transform-origin:0 100%;transform:translateZ(calc(8*var(--u))) rotateX(90deg);background:linear-gradient(rgba(0,0,0,.25),transparent),#97a69f}
+.face{inset:0;transform:translateZ(calc(1*var(--u)));background:
+    linear-gradient(rgba(2,24,18,.62),transparent) 0 calc(66*var(--u))/100% calc(70*var(--u)) no-repeat,
+    linear-gradient(#0a4a39,#0a4a39) calc(30*var(--u)) calc(270*var(--u))/calc(128*var(--u)) calc(34*var(--u)) no-repeat,
+    linear-gradient(#2b9373,#2b9373) calc(28.5*var(--u)) calc(268.5*var(--u))/calc(131*var(--u)) calc(37*var(--u)) no-repeat,
+    linear-gradient(100deg,#168063,#0f6b52 55%,#0c5e48);
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,95.5% 100%,95.5% 28.5%,47.5% 28.5%,47.5% 100%,0 100%,0 0,4.5% 28.5%,4.5% 80%,42.5% 80%,42.5% 28.5%,4.5% 28.5%)}
+.cornice{left:calc(-6*var(--u));top:calc(-7*var(--u));width:calc(412*var(--u));height:calc(14*var(--u));transform:translateZ(calc(9*var(--u)));background:linear-gradient(#5cc3a1,#1c8567 30%,#0c5b46);border-radius:calc(1*var(--u))}
+.sill{left:calc(12*var(--u));top:calc(253*var(--u));width:calc(164*var(--u));height:calc(7*var(--u));transform:translateZ(calc(8*var(--u)));background:linear-gradient(#5cc3a1,#1a8064)}
+
+/* Sign, with raised letters */
+.board{left:calc(14*var(--u));top:calc(11*var(--u));width:calc(372*var(--u));height:calc(48*var(--u));transform:translateZ(calc(10*var(--u)));display:grid;place-items:center;text-align:center;overflow:hidden;background:linear-gradient(#0b4a39,#07382c);border:calc(1.6*var(--u)) solid #e3b13a;border-radius:calc(3*var(--u));box-shadow:0 calc(5*var(--u)) calc(7*var(--u)) rgba(0,0,0,.35)}
+.board span{position:static;max-width:96%;font:800 calc(var(--fs,24)*var(--u))/1.02 var(--sign);font-stretch:116%;letter-spacing:-.005em;color:#fff6da;text-shadow:0 calc(.8*var(--u)) 0 #c9a85a,0 calc(1.7*var(--u)) 0 #8d7230,0 calc(3.4*var(--u)) calc(3*var(--u)) rgba(0,0,0,.55);text-wrap:balance}
+
+/* Awning: a sloping sheet with a scalloped edge that hangs down from it */
+.awning3{left:calc(4*var(--u));top:calc(62*var(--u));width:calc(392*var(--u));height:calc(56*var(--u));transform-origin:0 0;transform:translateZ(calc(3*var(--u))) rotateX(62deg);transform-style:preserve-3d;--stripe:repeating-linear-gradient(90deg,#fffaf0 0 7.142%,#d8323c 0 14.284%)}
+.awning3 b{inset:0;background:linear-gradient(rgba(0,0,0,.05),rgba(255,255,255,.12)),var(--stripe);box-shadow:0 0 0 calc(.6*var(--u)) rgba(80,10,10,.25)}
+.awning3 i{left:0;top:100%;width:100%;height:calc(18*var(--u));transform-origin:0 0;transform:rotateX(calc(-62deg + var(--sway,0deg)));background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.02)),var(--stripe);-webkit-mask:linear-gradient(#000 0 0) 0 0/100% 46% no-repeat,radial-gradient(ellipse 50% 56% at 50% 44%,#000 97%,transparent) 0 0/7.142% 100%;mask:linear-gradient(#000 0 0) 0 0/100% 46% no-repeat,radial-gradient(ellipse 50% 56% at 50% 44%,#000 97%,transparent) 0 0/7.142% 100%}
+
+/* Window */
+.pane-back{left:calc(18*var(--u));top:calc(90*var(--u));width:calc(152*var(--u));height:calc(166*var(--u));transform:translateZ(calc(-46*var(--u))) scale(1.12);background:
+    radial-gradient(circle at 28% 34%,#fff3c4 0 5%,rgba(255,226,140,.55) 9%,transparent 30%),radial-gradient(circle at 74% 28%,#fff3c4 0 5%,rgba(255,226,140,.55) 9%,transparent 30%),
+    linear-gradient(transparent 74%,#5b3a24 0 78%,#3b2618 0),linear-gradient(#5f8f7c,#2e5a4b)}
+.pane{left:calc(18*var(--u));top:calc(90*var(--u));width:calc(152*var(--u));height:calc(166*var(--u));transform:translateZ(calc(-5*var(--u)));overflow:hidden;background:linear-gradient(rgba(190,232,222,.28),rgba(190,232,222,.1));box-shadow:inset 0 0 0 calc(3*var(--u)) #0b4f3e,inset calc(6*var(--u)) calc(9*var(--u)) calc(12*var(--u)) rgba(0,20,14,.45)}
+.pane::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.34) 0 46%,transparent 0 49%,rgba(255,255,255,.2) 0 52%,transparent 0);transform:translateX(calc((var(--ry) + var(--sy))/1deg*1.6%))}
+.wincard{left:calc(46*var(--u));top:calc(124*var(--u));width:calc(96*var(--u));height:calc(120*var(--u));transform:translateZ(calc(2*var(--u))) rotateY(var(--flip,0deg));transform-style:preserve-3d}
+.wincard .card.alt{transform:rotateY(180deg)}
+.wincard .card{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.wincard .card{inset:0;display:grid;place-items:center;text-align:center;background:linear-gradient(160deg,#fff,#eef3f1);border-radius:calc(3*var(--u));box-shadow:calc(3*var(--u)) calc(5*var(--u)) calc(9*var(--u)) rgba(0,24,16,.5),inset 0 0 0 calc(2.4*var(--u)) #fff,inset 0 0 0 calc(3.4*var(--u)) #cfdad5}
+.wincard .card::before,.wincard .card::after{content:"";position:absolute;top:calc(-5*var(--u));width:calc(22*var(--u));height:calc(11*var(--u));background:rgba(255,238,170,.9);box-shadow:0 1px 1px rgba(0,0,0,.18)}
+.wincard .card::before{left:calc(-6*var(--u));transform:rotate(-38deg)}
+.wincard .card::after{right:calc(-6*var(--u));transform:rotate(38deg)}
+.letter{position:static!important;font:900 calc(98*var(--u))/1 var(--sign);font-stretch:108%;color:#0b6b51}
+.letter.words{font-size:calc(17*var(--u));line-height:1.12;padding:0 calc(7*var(--u));color:#29443b}
+.letter.B{color:#a86400}.letter.C{color:#c23a16}
+.g-X .card{background:linear-gradient(160deg,#d8323c,#a8121d);box-shadow:calc(3*var(--u)) calc(5*var(--u)) calc(9*var(--u)) rgba(0,24,16,.5),inset 0 0 0 calc(2.4*var(--u)) #c8202b,inset 0 0 0 calc(3.4*var(--u)) #ff9a96}
+.g-X .letter.words{color:#fff;font-size:calc(19*var(--u))}
+
+/* Kitchen, seen through the door */
+.room{left:calc(191*var(--u));top:calc(90*var(--u));width:calc(190*var(--u));height:calc(227*var(--u));transform-style:preserve-3d;transform:translateZ(calc(-9*var(--u)));--tile:linear-gradient(rgba(120,140,130,.34) calc(.8*var(--u)),transparent 0) 0 0/calc(19*var(--u)) calc(14*var(--u)),linear-gradient(90deg,rgba(120,140,130,.34) calc(.8*var(--u)),transparent 0) 0 0/calc(19*var(--u)) calc(14*var(--u))}
+.room b{display:block}
+.room .bk{inset:0;transform:translateZ(calc(-120*var(--u)));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 227'%3E%3Cg fill='%2393a39b'%3E%3Cpath d='M0 172h190v55H0z' fill='%23aebbb4'/%3E%3Cpath d='M0 166h190v8H0z' fill='%23eef3f1'/%3E%3Cpath d='M8 184h52v43H8zM130 184h52v43h-52z' fill='%2374857c'/%3E%3Cpath d='M0 86h190v4H0z' fill='%236d5a3a'/%3E%3C/g%3E%3Cg fill='%23455c53'%3E%3Cpath d='M10 132h38v34H10zM6 138h46v5H6z'/%3E%3Cpath d='M144 144h36v22h-36zM138 148h48v4h-48z'/%3E%3Cpath d='M12 62h16v24H12zM32 68h13v18H32zM150 60h14v26h-14zM168 66h14v20h-14z' fill='%23b0452f'/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100%,radial-gradient(ellipse at 50% 0,rgba(255,240,190,.95),transparent 70%),var(--tile),#f4efdf}
+.room .lw{left:0;top:0;width:calc(120*var(--u));height:100%;transform-origin:0 0;transform:rotateY(90deg);background:linear-gradient(90deg,rgba(60,50,20,.38),rgba(60,50,20,.08)),var(--tile),#efe8d2}
+.room .rw{right:0;top:0;width:calc(120*var(--u));height:100%;transform-origin:100% 0;transform:rotateY(-90deg);background:linear-gradient(-90deg,rgba(60,50,20,.42),rgba(60,50,20,.12)),var(--tile),#e6dec6}
+.room .fl{left:0;top:100%;width:100%;height:calc(120*var(--u));transform-origin:0 0;transform:rotateX(-90deg) ;background:linear-gradient(rgba(30,20,0,.35),rgba(30,20,0,.05)),conic-gradient(#b9c2bd 25%,#f1efe6 0 50%,#b9c2bd 0 75%,#f1efe6 0) 0 0/calc(38*var(--u)) calc(38*var(--u))}
+.room .ce{left:0;top:0;width:100%;height:calc(120*var(--u));transform-origin:0 0;transform:rotateX(-90deg);background:#fff3cd}
+.rail{left:calc(6*var(--u));top:calc(26*var(--u));width:calc(180*var(--u));height:calc(6*var(--u));transform:translateZ(calc(-8*var(--u)));background:linear-gradient(#f7fbf9,#93a39b 55%,#5d6c66);border-radius:9px}
+
+/* Two swing doors. They push inwards. */
+.leaf{top:calc(90*var(--u));width:calc(96*var(--u));height:calc(228*var(--u));transform-style:preserve-3d;cursor:pointer}
+.leaf.a{left:calc(190*var(--u));transform-origin:0 50%;transform:translateZ(calc(-3*var(--u))) rotateY(calc(var(--door)*88deg))}
+.leaf.b{left:calc(286*var(--u));transform-origin:100% 50%;transform:translateZ(calc(-3*var(--u))) rotateY(calc(var(--door)*-88deg))}
+.leaf i{inset:0;background:
+    linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 0 41%,transparent 0 47%,rgba(255,255,255,.26) 0 52%,transparent 0) calc(13*var(--u)) calc(14*var(--u))/calc(70*var(--u)) calc(140*var(--u)) no-repeat,
+    linear-gradient(rgba(240,250,240,.72),rgba(170,214,200,.6)) calc(13*var(--u)) calc(14*var(--u))/calc(70*var(--u)) calc(140*var(--u)) no-repeat,
+    linear-gradient(#f3cf6c,#b98a1c) calc(13*var(--u)) calc(192*var(--u))/calc(70*var(--u)) calc(24*var(--u)) no-repeat,
+    linear-gradient(100deg,#d8323c,#b01722);
+  box-shadow:inset 0 0 0 calc(1.4*var(--u)) rgba(80,0,8,.55),inset calc(2.6*var(--u)) calc(2.6*var(--u)) 0 rgba(255,255,255,.2)}
+.leaf i::after{content:"";position:absolute;top:calc(86*var(--u));width:calc(7*var(--u));height:calc(66*var(--u));border-radius:9px;background:linear-gradient(90deg,#fff0bd,#d9a62e 45%,#8c6512);box-shadow:calc(2*var(--u)) calc(3*var(--u)) calc(4*var(--u)) rgba(0,0,0,.45)}
+.leaf.a i::after{right:calc(4*var(--u))}.leaf.b i::after{left:calc(4*var(--u))}
+.leaf b{top:0;width:calc(6*var(--u));height:100%;background:#7c0d16}
+.leaf.a b{left:100%;transform-origin:0 0;transform:rotateY(90deg)}
+.leaf.b b{right:100%;transform-origin:100% 0;transform:rotateY(-90deg)}
+
+/* The inspection, printed like a kitchen order and hung from the rail */
+.hang{--out:clamp(0,(var(--door) - .5)*2,1);left:calc(207*var(--u));top:calc(112*var(--u));width:calc(158*var(--u));transform-origin:50% 0;transform:translateZ(calc((var(--out)*132 - 110)*var(--u)));opacity:calc(var(--out)*3);filter:drop-shadow(0 calc(5*var(--u)) calc(6*var(--u)) rgba(40,30,0,.38))}
+.hang *{position:static}
+.ticket{transform-origin:50% 0;background:linear-gradient(rgba(90,80,40,.13),transparent calc(16*var(--u))),#fffdf4;padding:calc(13*var(--u)) calc(12*var(--u)) calc(16*var(--u));color:var(--ink);--z:calc(8.6*var(--u));-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--z) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--z) 100%;font-size:max(12.6px,calc(12.6*var(--u)));line-height:1.28}
+.points{margin:0;font-weight:600;line-height:1}
+.points b{font:900 calc(50*var(--u))/.86 var(--sign);font-stretch:108%;letter-spacing:-.03em;margin-right:.04em}
+.points{white-space:nowrap}.points.wide b{font-size:calc(38*var(--u));letter-spacing:-.045em}
+.points.r-A b{color:#0b6b51}.points.r-B b{color:#a86400}.points.r-C b{color:#c23a16}
+.scale{margin:calc(5*var(--u)) 0 0;font-weight:700}
+.ticket ul{margin:calc(8*var(--u)) 0 0;padding:calc(7*var(--u)) 0 0;border-top:1.5px dashed #9db3aa;list-style:none}
+.ticket li+li{margin-top:.34em}
+.ticket .more,.ticket .none{color:var(--soft)}
+.ticket .none{margin:calc(8*var(--u)) 0 0}
+
+/* When the page appears the shop swings into view and the doors open, once */
+@media (prefers-reduced-motion:no-preference){
+  .shop{animation:doors 1.15s cubic-bezier(.3,1.32,.5,1) .4s backwards,arrive 1.5s cubic-bezier(.2,.75,.2,1) backwards}
+  .shop.shut,.shop.open{animation:none;transition:--door .75s cubic-bezier(.3,1.32,.5,1)}
+  .shop.first{animation:arrive 1.3s cubic-bezier(.2,.75,.2,1) backwards}
+  @media (hover:none){
+    @supports (animation-timeline:view()){.stage{animation:pass-by linear both;animation-timeline:view()}}
+  }
+  .shop .ticket{animation:print .8s cubic-bezier(.2,.8,.3,1) .75s backwards}
+  .shop.shut .ticket,.shop.open .ticket{animation:none}
+  .shop.open .ticket{animation:print .8s cubic-bezier(.2,.8,.3,1) .25s backwards}
+}
+@keyframes doors{from{--door:0}}
+@keyframes arrive{from{--ry:-44deg;--rx:-13deg}}
+@keyframes pass-by{from{--sy:-15deg}to{--sy:19deg}}
+@keyframes print{from{clip-path:inset(0 0 92% 0);transform:rotate(-3deg)}55%{clip-path:inset(0);transform:rotate(1.6deg)}78%{transform:rotate(-.7deg)}to{clip-path:inset(0);transform:none}}
+.shop.shut{--door:0}
+
+/* Example shop only: something small leaves the kitchen when the doors open */
+.scurry{left:calc(214*var(--u));top:calc(306*var(--u));width:calc(34*var(--u));height:calc(18*var(--u));overflow:visible;fill:#3a4743;transform:translateZ(calc(58*var(--u))) scaleX(-1);opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .shop:not(.shut) .scurry{animation:scurry 1.9s cubic-bezier(.45,.1,.7,1) 1.7s}
+  .shop.open .scurry{animation-delay:.9s}
+}
+@keyframes scurry{from{opacity:0;transform:translateZ(calc(-70*var(--u))) scaleX(-1)}12%{opacity:1}22%{transform:translate(calc(-12*var(--u)),0) translateZ(calc(56*var(--u))) scaleX(-1)}40%{transform:translate(calc(-62*var(--u)),calc(-3*var(--u))) translateZ(calc(60*var(--u))) scaleX(-1)}58%{transform:translate(calc(-124*var(--u)),0) translateZ(calc(62*var(--u))) scaleX(-1) rotate(-3deg)}90%{opacity:1}to{opacity:0;transform:translate(calc(-262*var(--u)),0) translateZ(calc(64*var(--u))) scaleX(-1)}}
+.stage{cursor:grab}.held .stage{cursor:grabbing}

@@ -1,7 +1,8 @@
 // Opens the record of a restaurant that has no ready-made page: /r/?id=50166415
-import { placeView, placeMeta } from '../shared/place.mjs';
+import { placeView, placeMeta, fieldOf } from '../shared/place.mjs';
 import { base, load, shardOf, trouble } from './find.js';
-import { wireButtons } from './app.js';
+import { wireButtons, wireHistory } from './app.js';
+import { wireShops } from './shop.js';
 
 const hero = document.getElementById('hero');
 const out = document.getElementById('out');
@@ -23,7 +24,10 @@ else {
       hero.innerHTML = view.hero;
       out.innerHTML = view.main;
       document.title = placeMeta(p, codes).title;
+      document.body.className = `f-${fieldOf(p, site.today)}`;
       wireButtons(hero);
+      wireShops(hero);
+      wireHistory(out);
     }
   } catch (e) {
     if (e.status === 404) missing();

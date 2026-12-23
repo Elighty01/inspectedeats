@@ -4,7 +4,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', xml: 'application/xml', txt: 'text/plain', csv: 'text/csv', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', xml: 'application/xml', txt: 'text/plain', csv: 'text/csv', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
 
 export function serve(dir, port, base = '/') {
   const root = path.resolve(dir);

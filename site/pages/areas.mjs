@@ -2,6 +2,7 @@
 import { esc, num, plural, fmtDate, inBorough, BOROUGHS, list as join } from '../shared/format.mjs';
 import { tile, chip, KEY } from '../shared/place.mjs';
 import { KINDS } from '../../bot/violations.mjs';
+import { corner, orders } from './art.mjs';
 
 const pct = (x) => (x == null ? 0 : Math.round(x * 100));
 /** "Sunset Park", "Chinatown and Lower East Side", or "Hudson Square, Little Italy and more" */
@@ -33,7 +34,7 @@ export function boroughs(kit) {
     const worst = m.worst.filter((x) => x.p.boro === b.i).slice(0, 5);
     const cityA = pct(m.totals.inA);
     return {
-      path: `${b.slug}/`, og: 'record', title: `${b.name} restaurant health inspections`,
+      path: `${b.slug}/`, og: 'record', field: 'sky', art: corner([[b.name, false], ...zips.slice(0, 2).map((z) => [z.names[0] || z.zip, false])]), title: `${b.name} restaurant health inspections`,
       desc: `Health inspection results for ${num(s.n)} restaurants in ${inIt}: recent closures, highest scores and every ZIP code compared.`,
       hero: `${crumbs([])}<h1>${b.name} restaurant inspections</h1><p class="lead">${num(s.n)} inspected restaurants. At the latest visit, ${pct(s.inA)}% scored in the A range, ${compareTo(pct(s.inA), cityA)} the citywide ${cityA}%.</p>`,
       body: `${facts([[num(s.gapC), 'show an A after a C-range visit'], [`${pct(s.pest)}%`, 'had pests at the latest visit'], [num(s.closed12), 'closed at least once in 12 months'], [s.median, 'points at a typical latest visit']])}
@@ -55,7 +56,7 @@ export function zips(kit) {
     const near = m.zips.filter((o) => o !== z && o.boro === z.boro).sort((x, y) => Math.abs(x.zip - z.zip) - Math.abs(y.zip - z.zip)).slice(0, 6);
     const boroughA = pct(m.boroughs[z.boro].stat.inA);
     return {
-      path: `zip/${z.zip}/`, og: 'record', index: z.list.length >= 15, title: z.names.length > 1 ? `${z.zip} restaurant inspections: ${z.names.join(', ')}` : `${z.names[0] ? `${z.names[0]} (${z.zip})` : z.zip} restaurant inspections, ${b.name}`,
+      path: `zip/${z.zip}/`, og: 'record', field: 'sky', art: corner([...z.names.slice(0, 2), z.zip].map((n) => [n, false])), index: z.list.length >= 15, title: z.names.length > 1 ? `${z.zip} restaurant inspections: ${z.names.join(', ')}` : `${z.names[0] ? `${z.names[0]} (${z.zip})` : z.zip} restaurant inspections, ${b.name}`,
       desc: `Health inspection results for ${plural(z.list.length, 'restaurant')} in ${area}, ${b.name} ${z.zip}. Compare window grades with what inspectors found.`,
       hero: `${crumbs([[b.name, `${b.slug}/`]])}<h1>Restaurant inspections in ${z.names.length === 1 ? `${esc(z.names[0])}, ${z.zip}` : `ZIP code ${z.zip}`}</h1><p class="lead">${z.names.length > 1 ? `This ZIP code covers ${esc(area)}. ` : ''}${plural(z.list.length, 'inspected restaurant')}, ${pct(s.inA)}% in the A range at the latest visit (${b.name}: ${boroughA}%).</p>`,
       body: `${facts([[num(s.gapC), 'show an A after a C-range visit'], [`${pct(s.pest)}%`, 'had pests at the latest visit'], [num(s.closed12), 'closed at least once in 12 months']])}${ad()}
@@ -71,7 +72,7 @@ function groupPages(kit, { dir, all, single, many, indexTitle, indexLead, indexD
   const cityA = pct(m.totals.inA);
   const byA = [...all].sort((x, y) => y.stat.inA - x.stat.inA);
   const index = {
-    path: `${dir}/`, og: 'record', title: indexTitle, desc: indexDesc,
+    path: `${dir}/`, og: 'record', field: 'sky', art: corner(all.slice(0, 3).map((g) => [g.name, false])), title: indexTitle, desc: indexDesc,
     hero: `${crumbs([])}<h1>${indexTitle}</h1><p class="lead">${indexLead}</p>`,
     body: `<p>Share of ${many} in the A range at the latest visit. The citywide figure is ${cityA}%.</p>${bars(byA.map((g) => ({ label: g.name, href: `${base}${dir}/${g.slug}/`, value: pct(g.stat.inA) })))}`,
   };
@@ -82,7 +83,7 @@ function groupPages(kit, { dir, all, single, many, indexTitle, indexLead, indexD
     const newest = [...g.list].filter((p) => p.k).sort((a, b) => (a.k.d < b.k.d ? 1 : a.k.d > b.k.d ? -1 : b.k.s - a.k.s));
     const whole = g.list.length <= limit;
     return {
-      path: `${dir}/${g.slug}/`, og: 'record', title: single(g).title, desc: single(g).desc,
+      path: `${dir}/${g.slug}/`, og: 'record', field: 'sky', art: corner([[g.name, false], [g.name, false]]), title: single(g).title, desc: single(g).desc,
       hero: `${crumbs([[noun, `${dir}/`]])}<h1>${single(g).h1}</h1><p class="lead">${num(g.list.length)} inspected locations. ${pct(s.inA)}% were in the A range at the latest visit, ${compareTo(pct(s.inA), cityA)} the citywide ${cityA}%.</p>`,
       body: `${facts([[num(s.gapC), 'show an A after a C-range visit'], [`${pct(s.pest)}%`, 'had pests at the latest visit'], [num(s.closed12), 'closed at least once in 12 months'], [s.median, 'points at a typical latest visit']])}
 <section><h2>By borough</h2><p>Share in the A range at the latest visit.</p>${bars(BOROUGHS.map((b, i) => { const l = g.list.filter((p) => p.boro === i && p.k); return { b, l }; }).filter((x) => x.l.length >= 3).map(({ b, l }) => ({ label: `${b.name} (${num(l.length)})`, value: pct(l.filter((p) => p.k.s <= 13).length / l.length) })))}</section>
@@ -110,7 +111,7 @@ export const chains = (kit) => groupPages(kit, {
 });
 
 export function violations(kit) {
-  const { model: m, crumbs, ad } = kit;
+  const { model: m, crumbs, ad, icon } = kit;
   // The usual meaning of each code. Rare old rows filed under the wrong code are left out here.
   const used = Object.entries(m.codeInfo).filter(([key, c]) => key === c.c).map(([, c]) => ({ ...c, n: m.codeUse.get(c.c)?.n || 0 }));
   const known = used.filter((c) => c.r < 80);
@@ -121,10 +122,10 @@ export function violations(kit) {
   };
   const sections = Object.entries(KINDS).map(([k, name]) => {
     const list = known.filter((c) => c.k === k).sort((a, b) => b.n - a.n || a.r - b.r);
-    return list.length ? `<section><h2>${name}</h2><ul class="vio">${list.map((c) => `<li id="c${esc(c.c)}" class="${c.crit ? 'crit' : ''}"><h3>${esc(c.t)}</h3><p>${esc(c.x)}</p><p class="small">${c.crit ? '<b>Critical violation.</b> ' : ''}City code ${esc(c.c)}. ${every(c.n)}</p></li>`).join('')}</ul></section>` : '';
+    return list.length ? `<section><h2>${name}</h2><ul class="vio">${list.map((c) => `<li id="c${esc(c.c)}" class="${c.crit ? 'crit' : ''}">${icon(`k-${c.k}`)}<h3>${esc(c.t)}</h3><p>${esc(c.x)}</p><p class="small">${c.crit ? '<b>Critical violation.</b> ' : ''}City code ${esc(c.c)}. ${every(c.n)}</p></li>`).join('')}</ul></section>` : '';
   });
   return [{
-    path: 'violations/', og: 'record', title: 'NYC restaurant violation codes in plain English',
+    path: 'violations/', og: 'record', art: orders(known.filter((c) => c.n && c.k !== 'paper').sort((a, b) => b.n - a.n).slice(0, 3).map((c) => [`${Math.round((c.n / m.visitsYear) * 100)}%`, c.s, ''])), title: 'NYC restaurant violation codes in plain English',
     desc: 'What every New York City restaurant violation code means, which ones are critical, and how often inspectors cite them.',
     hero: `${crumbs([])}<h1>What the violations mean</h1><p class="lead">The city’s violation codes in plain English, and how often inspectors use them.</p>`,
     body: `<p>A <b>critical</b> violation is one that is more likely to make someone ill. Each violation adds points, and worse ones add more. The city publishes the total for a visit but not the points for each violation.</p>${sections[0]}${sections[1]}${ad()}${sections.slice(2).join('')}
@@ -142,7 +143,7 @@ export function numbers(kit) {
   const buckets = [[0, 6], [7, 13], [14, 20], [21, 27], [28, 40], [41, 999]].map(([a, b]) => ({ label: b === 999 ? '41 or more' : `${a} to ${b}`, value: m.places.filter((p) => p.k && p.k.s >= a && p.k.s <= b).length }));
   const share = (n) => Math.round((n / m.visitsYear) * 1000) / 10;
   return [{
-    path: 'numbers/', og: 'record', title: 'NYC restaurant inspections in numbers',
+    path: 'numbers/', og: 'record', art: orders(['A', 'B', 'C'].map((g) => [num(t.window[g]), `${g} in the window`, g])), title: 'NYC restaurant inspections in numbers',
     desc: `How New York City’s ${num(t.inspected)} inspected restaurants are doing: grades in windows, scores, the most common violations and pests, updated daily.`,
     hero: `${crumbs([])}<h1>The city’s kitchens in numbers</h1><p class="lead">${num(t.inspected)} restaurants, updated daily. Figures run through ${fmtDate(m.through)}.</p>`,
     body: `${facts([[num(t.window.A), 'have an A in the window'], [`${pct(t.inA)}%`, 'scored in the A range at the latest visit'], [`${firstA}%`, 'of first visits in the last 30 days earned an A'], [num(t.closed12), 'closed at least once in 12 months']])}

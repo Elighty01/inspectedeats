@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 5.1 5.1"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21.5s7-6.4 7-12a7 7 0 0 0-14 0c0 5.600 7 12 7 12Z"/><circle cx="12" cy="9.500" r="2.300"/></symbol>
+<symbol id="shutter" viewBox="0 0 24 24"><path d="M3.500 9 5.200 3.500h13.600L20.500 9ZM5 9v11.500h14V9M5 12.900h14M5 16.700h14"/></symbol>
+<symbol id="mouse" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5.200 19C3.800 13.400 7.800 9 13.300 9.200c.5-3.300 5.700-3.500 5.700.1 0 .6-.1 1.100-.4 1.500 2 1.100 3.500 3 3.900 5.200.3 1.700-1.200 3-3 3ZM17.500 14.900a1.100 1.100 0 1 0 2.200 0 1.100 1.100 0 1 0-2.200 0Z"/><path d="M5.600 18.700C2.600 17.900 1.300 14.300 3.200 11.300"/></symbol>
+<symbol id="saved" viewBox="0 0 24 24"><path d="M6 3.500h12V21l-6-4.600L6 21Z"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3.800M7.800 7.700 12 3.500l4.200 4.200M5.500 12v8.500h13V12"/></symbol>
+<symbol id="k-pest" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5.200 19C3.800 13.400 7.800 9 13.300 9.200c.5-3.300 5.700-3.500 5.700.1 0 .6-.1 1.100-.4 1.500 2 1.100 3.500 3 3.900 5.200.3 1.700-1.200 3-3 3ZM17.500 14.900a1.100 1.100 0 1 0 2.200 0 1.100 1.100 0 1 0-2.200 0Z"/><path d="M5.600 18.700C2.600 17.900 1.300 14.300 3.200 11.300"/></symbol>
+<symbol id="k-temp" viewBox="0 0 24 24"><path d="M9.500 13.700V5a2.500 2.500 0 0 1 5 0v8.700a4.300 4.300 0 1 1-5 0ZM12 9v8.300M17.500 5.500h2.500M17.500 9h2.500"/></symbol>
+<symbol id="k-food" viewBox="0 0 24 24"><path d="M3 17.500h18M5 17.500a7 7 0 0 1 14 0M12 10.500V8.300M10.600 7.200h2.800M6.500 20.500h11"/></symbol>
+<symbol id="k-source" viewBox="0 0 24 24"><path d="m4 8 8-4.300L20 8v8.300L12 20.500l-8-4.200ZM4 8l8 4.200L20 8M12 12.200v8.300"/></symbol>
+<symbol id="k-clean" viewBox="0 0 24 24"><path d="M7 20.500v-6.500c0-1.800 1.300-2.500 1.300-3.800h5.400c0 1.300 1.300 2 1.300 3.800v6.500ZM9 10.200V6.500h4v3.700M7.500 3.500H14c1.500 0 2 1 2 3h-8.500ZM7 15.500h8M19.500 4.500h1.500M19.500 7.500l1.500.800"/></symbol>
+<symbol id="k-building" viewBox="0 0 24 24"><path d="M3 5.500v7M3 9h10.500a5 5 0 0 1 5 5v1.500M10 9V4.500M7 4.500h6M16 15.500h5M18.500 18.300c1.300 1.500 1.300 2.700 0 2.700s-1.300-1.200 0-2.700Z"/></symbol>
+<symbol id="k-paper" viewBox="0 0 24 24"><path d="M6 3.500h8.500l3.500 3.500v13.500H6ZM14 3.500V7.500h4M9 12h6M9 15.500h6"/></symbol>
+</svg>

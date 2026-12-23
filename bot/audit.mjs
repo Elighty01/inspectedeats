@@ -72,13 +72,13 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 /** What the finished page says. */
 export function fromPage(html) {
   const one = (re) => re.exec(html)?.[1] ?? '';
-  const when = /<p>Inspected ([A-Z][a-z]{2})[a-z]* (\d+), (\d{4})<\/p>/.exec(html);
+  const when = /, inspected ([A-Z][a-z]{2})[a-z]* (\d+), (\d{4})<\/p>/.exec(html);
   const points = one(/<p class="points [^"]*"><b>(\d+)<\/b>/);
   return {
     card: one(/<span class="letter[^"]*">([^<]+)</),
     points: points === '' ? null : Number(points),
     day: when ? `${when[3]}-${String(MONTHS.indexOf(when[1]) + 1).padStart(2, '0')}-${when[2].padStart(2, '0')}` : '',
-    violations: (html.match(/<li class="(?:crit)?"><h3>/g) || []).length,
+    violations: (html.match(/<li class="(?:crit)?"><svg/g) || []).length,
     visits: (html.match(/class="visit"/g) || []).length,
   };
 }

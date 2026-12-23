@@ -77,7 +77,7 @@ export class Shop {
       canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.engine = null; this.el.classList.remove('real'); this.el.classList.add('plain'); wake(this); });
       this.engine.print('prints', art.prints()); this.engine.print('notice', art.notice()); this.engine.print('sign', art.sign(this.data.sign)); this.engine.print('card', art.card(this.data.g)); this.engine.print('plate', art.plate(this.data.g !== 'X')); this.score(this.data.points);
       const c = (getComputedStyle(this.el).getPropertyValue('--field').match(/[\da-f]{2}/gi) || ['ff', 'c7', '2e']).map((x) => linear(parseInt(x, 16) / 255)); this.field = c;
-      this.flat.after(canvas); this.canvas = canvas; this.paint(); await new Promise(requestAnimationFrame); this.el.classList.add('real');
+      this.flat.after(canvas); this.canvas = canvas; await this.engine.warm(this.picture); this.paint(); await new Promise(requestAnimationFrame); this.el.classList.add('real');
     } catch (e) { this.el.classList.add('plain'); this.why = e; }
     // The opening waits until the visitor can see it.
     new IntersectionObserver(([e], me) => { if (e.isIntersecting) { me.disconnect(); this.arrive(); } }, { threshold: .35 }).observe(this.stage);
@@ -177,10 +177,11 @@ export class Shop {
     if (this.near) this.paint(); return busy;
   }
   get view() { const v = {}; for (const k in this.cam) v[k] = this.cam[k].x; v.far = Math.exp(v.far); v.turn += this.turn.x; v.tilt = clamp(v.tilt + this.tilt.x, -3, 62); return v; }
+  get picture() { return { w: Math.round(this.w * detail), h: Math.round(this.h * detail), view: this.view, shift: this.shift.x, field: this.field, open: this.open.x, lamp: this.lamp.x, shut: this.shut.x, sign: this.signTurn.x, card: this.cardTurn.x, swing: this.swing.x * .5 }; }
   paint() {
     const { w, h } = this; if (!w) return; const v = this.engine ? this.view : this.home, shift = this.engine ? this.shift.x : 0, { k, x: mx, y: my } = this.near2;
     if (!this.engine) this.flat.style.transform = k.x === 1 ? '' : `scale(${k.x.toFixed(4)}) translate(${((.5 - mx.x) * 100).toFixed(2)}%,${((.5 - my.x) * 100).toFixed(2)}%)`;
-    if (this.engine) this.engine.draw({ w: Math.round(w * detail), h: Math.round(h * detail), view: v, shift, field: this.field, open: this.open.x, lamp: this.lamp.x, shut: this.shut.x, sign: this.signTurn.x, card: this.cardTurn.x, swing: this.swing.x * .5 });
+    if (this.engine) this.engine.draw(this.picture);
     // Pins: where their places land in the picture, moved apart where they would cover each other
     const eye = eyeOf(v), shut = this.open.x < .55 || this.shut.x > .5, size = (this.pins[0]?.el.offsetWidth || 32) + 5;
     const spots = this.pins.map((p) => { const [x, y] = project(v, SPOTS[p.spot].at, w / h); return this.engine ? [x * w, (y - shift) * h] : [(.5 + (x - mx.x) * k.x) * w, (.5 + (y - my.x) * k.x) * h]; }), seen = spread(spots, size);

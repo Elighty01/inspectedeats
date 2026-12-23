@@ -9,11 +9,11 @@ import { eyeOf } from '../shared/spots.mjs';
 // The same corners for every program, to the last digit, so that the first pass (depth only) and the second agree.
 const VERTEX = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec4 aNormal; layout(location=2) in vec2 aLight; layout(location=3) in vec2 aPattern;
-uniform mat4 uCam, uPart; uniform vec4 uMat[48], uCol[48]; out vec3 vObj, vWorld, vN; out vec2 vL, vP; flat out vec4 vMat, vCol; invariant gl_Position;
+uniform mat4 uCam, uPart; uniform vec4 uMat[48], uCol[48]; out vec3 vObj, vWorld, vN; centroid out vec2 vL; out vec2 vP; flat out vec4 vMat, vCol; invariant gl_Position;
 void main(){ vObj=aPos; vec4 w=uPart*vec4(aPos,1.); vWorld=w.xyz; vN=mat3(uPart)*aNormal.xyz; vL=aLight; vP=aPattern; int m=int(aNormal.w+.5); vMat=uMat[m]; vCol=uCol[m]; gl_Position=uCam*w; }`;
 
 const START = `#version 300 es
-precision highp float; precision highp sampler2DArray; in vec3 vObj, vWorld, vN; in vec2 vL, vP; flat in vec4 vMat, vCol;`;
+precision highp float; precision highp sampler2DArray; in vec3 vObj, vWorld, vN; centroid in vec2 vL; in vec2 vP; flat in vec4 vMat, vCol;`; // centroid: at an edge, never look up the light beside the patch
 // SPECIAL draws what rolls up behind the awning, and the pictures on signs. Everything else can do without.
 const surface = (special) => `${START}${special ? '\n#define SPECIAL' : ''}
 out vec4 o; uniform sampler2D uLight, uArt; uniform sampler2DArray uPattern; uniform vec4 uRect, uCut; uniform vec3 uEye, uField, uSun; uniform int uPrint; uniform float uClip, uDay, uLamp;
@@ -133,7 +133,7 @@ export async function engine(canvas, lightMap, { weak = false } = {}) {
   const repaint = (colours = {}) => MATERIALS.forEach((m, i) => { finish.set([m.rough, m.metal, m.pattern, m.glow], i * 4); paint.set([...linear(colours[m.name] || m.color), 1], i * 4); });
   repaint();
 
-  return {
+  const me = {
     gl, repaint,
     /** Puts a drawn picture on the sign, the card, the board, the notice, the plate, or the shared sheet ('prints'). */
     print(name, picture) { gl.activeTexture(gl.TEXTURE0); art[name] = texture(picture, true, art[name]); },
@@ -141,7 +141,9 @@ export async function engine(canvas, lightMap, { weak = false } = {}) {
      * One picture. s: { w, h, view, shift, field, open, lamp, shut, sign, card, plate, swing, top } where open, lamp
      * and shut run from 0 to 1, sign, card, plate and swing are angles, and nothing above top is drawn.
      */
-    draw(s) {
+    draw(s) { for (const part of me.parts(s)) part(); },
+    /** The same picture in five steps. */
+    parts(s) {
       if (canvas.width !== s.w || canvas.height !== s.h) { canvas.width = s.w; canvas.height = s.h; }
       gl.viewport(0, 0, s.w, s.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.bindVertexArray(all);
       const cam = lens(s.view, s.w / s.h, s.shift), eye = eyeOf(s.view), open = Math.max(0, s.open), shut = Math.max(0, s.shut || 0), lit = Math.min(open, 1 - shut), up = move(0, open * 3.12, 0), down = move(0, (1 - shut) * 3.06, 0);
@@ -157,17 +159,24 @@ export async function engine(canvas, lightMap, { weak = false } = {}) {
         if (u.uPattern) { gl.uniform1i(u.uPattern, 2); gl.uniform3fv(u.uField, s.field || [1, .57, .03]); gl.uniform3fv(u.uSun, sun); gl.uniform1f(u.uDay, .3 + .7 * lit); gl.uniform1f(u.uLamp, s.lamp); if (u.uArt) gl.uniform1i(u.uArt, 1); }
         return (g, face) => { const { from, count, face: last } = groups[g], a = face ? last : from; gl.uniformMatrix4fv(u.uPart, false, parts[g] || ONE); if (u.uClip) gl.uniform1f(u.uClip, rolls(g) || g.startsWith('pane') ? 3.05 : s.top || 99); gl.drawElements(gl.TRIANGLES, from + count - a, gl.UNSIGNED_SHORT, a * 2); };
       };
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, baked);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); use(shadow)('ground'); gl.depthMask(true); gl.disable(gl.BLEND);
-      // First only the distances, then the colours: that way every dot is worked out once, for whatever is in front
-      gl.depthFunc(gl.LEQUAL); let put = use(depth); gl.colorMask(false, false, false, false); fixed.forEach((g) => put(g)); gl.colorMask(true, true, true, true);
-      put = use(special); gl.uniform1i(special.u.uPrint, 0); there.filter((g) => !fixed.includes(g)).forEach((g) => put(g));
-      put = use(plain); fixed.forEach((g) => put(g));
-      // Pictures lie on top of the paper they are printed on
-      put = use(special); gl.uniform1i(special.u.uPrint, 1); gl.enable(gl.BLEND); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2); gl.activeTexture(gl.TEXTURE1);
-      for (const g of there) { const cut = SHEET[g], t = art[cut ? 'prints' : g]; if (!t) continue; gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform4f(special.u.uCut, ...(cut || [0, 0, 1, 1])); gl.uniform4fv(special.u.uRect, groups[g].rect); put(g, true); }
-      gl.disable(gl.POLYGON_OFFSET_FILL); gl.activeTexture(gl.TEXTURE0);
-      put = use(glass); gl.depthMask(false); for (const g of ['glass', 'pane2', 'pane3', 'pane4']) if (g === 'glass' || parts[g]) put(g); gl.depthMask(true); gl.disable(gl.BLEND);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, baked); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthFunc(gl.LEQUAL);
+      return [() => {
+        gl.enable(gl.BLEND); gl.depthMask(false); use(shadow)('ground'); gl.depthMask(true); gl.disable(gl.BLEND);
+      }, () => { // first only the distances, then the colours: that way every dot is worked out once, for whatever is in front
+        const put = use(depth); gl.colorMask(false, false, false, false); fixed.forEach((g) => put(g)); gl.colorMask(true, true, true, true);
+      }, () => {
+        const put = use(plain); fixed.forEach((g) => put(g));
+      }, () => { // what rolls up and down, then the pictures on top of the paper they are printed on
+        const put = use(special); gl.uniform1i(special.u.uPrint, 0); there.filter((g) => !fixed.includes(g)).forEach((g) => put(g));
+        gl.uniform1i(special.u.uPrint, 1); gl.enable(gl.BLEND); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2); gl.activeTexture(gl.TEXTURE1);
+        for (const g of there) { const cut = SHEET[g], t = art[cut ? 'prints' : g]; if (!t) continue; gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform4f(special.u.uCut, ...(cut || [0, 0, 1, 1])); gl.uniform4fv(special.u.uRect, groups[g].rect); put(g, true); }
+        gl.disable(gl.POLYGON_OFFSET_FILL); gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0);
+      }, () => {
+        const put = use(glass); gl.enable(gl.BLEND); gl.depthMask(false); for (const g of ['glass', 'pane2', 'pane3', 'pane4']) if (g === 'glass' || parts[g]) put(g); gl.depthMask(true); gl.disable(gl.BLEND);
+      }];
     },
+    /** The first picture takes long, because the graphics driver only now gets to work. So take it in steps, with room for the page between them. */
+    async warm(s) { for (const part of me.parts(s)) { part(); gl.flush(); await new Promise((r) => setTimeout(r, 40)); } },
   };
+  return me;
 }

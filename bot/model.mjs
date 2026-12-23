@@ -3,7 +3,7 @@
 import { titleCase, address, slugify, clean } from './names.mjs';
 import { describe, PESTS } from './violations.mjs';
 import { chainOf, MIN_LOCATIONS } from './chains.mjs';
-import { BOROUGHS, range, toDay, addDays } from '../site/shared/format.mjs';
+import { BOROUGHS, range, toDay, addDays, isOld } from '../site/shared/format.mjs';
 
 const PROGRAM = {
   'Cycle Inspection': 'C', 'Pre-permit (Operational)': 'P', 'Pre-permit (Non-operational)': 'Q',
@@ -150,10 +150,15 @@ export function buildModel({ rows, zipNames, today, readyMadePages = 16000 }) {
       cuisine: cuisineName(r.cuisine_description), chain: chainOf(clean(r.dba)),
       at: lat > 40 && lat < 41.2 && lng < -73 && lng > -75 ? [lat, lng] : null,
       win, shut, k, lastDay, visits: asc, full,
+      // "gap": the card is better than the latest inspection. "gapNow" leaves out old
+      // inspections, because after a year nobody can say what is in the window.
       gap: !!(k && (win.g === 'A' || win.g === 'B') && k.d > win.d && range(k.s) > win.g),
       repeats: findRepeats(full, info),
     });
   }
+
+  for (const p of places) p.gapNow = p.gap && !isOld(p.k.d, through);
+  const wait = returnWait(places, through);
 
   // ---- Comparisons ---------------------------------------------------------
   const recent = addDays(through, -730);
@@ -205,7 +210,7 @@ export function buildModel({ rows, zipNames, today, readyMadePages = 16000 }) {
   const newest = (a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : (b.s ?? 0) - (a.s ?? 0) || a.p.id - b.p.id);
   closures.sort(newest);
   const latestPerPlace = (list) => { const seen = new Set(); return list.filter((x) => !seen.has(x.p.id) && seen.add(x.p.id)); };
-  const stillA = places.filter((p) => p.gap).sort((a, b) => (a.k.d < b.k.d ? 1 : a.k.d > b.k.d ? -1 : b.k.s - a.k.s));
+  const stillA = places.filter((p) => p.gapNow).sort((a, b) => (a.k.d < b.k.d ? 1 : a.k.d > b.k.d ? -1 : b.k.s - a.k.s));
 
   // ---- Totals ------------------------------------------------------------------
   const stat = (list) => {
@@ -214,7 +219,7 @@ export function buildModel({ rows, zipNames, today, readyMadePages = 16000 }) {
     let inA = 0, pest = 0, closed12 = 0, gapC = 0, gapAny = 0;
     for (const p of list) {
       window[p.win.g]++;
-      if (p.gap) { gapAny++; if (p.win.g === 'A' && p.k.s >= 28) gapC++; }
+      if (p.gapNow) { gapAny++; if (p.win.g === 'A' && p.k.s >= 28) gapC++; }
       if (p.visits.some((v) => isShut(v) && v.d >= yearAgo)) closed12++;
       if (p.k && p.k.d >= recent) {
         scores.push(p.k.s);
@@ -265,7 +270,7 @@ export function buildModel({ rows, zipNames, today, readyMadePages = 16000 }) {
 
   const all = stat(places);
   return {
-    today, through, places, codeInfo, codeUse, visitsYear, visitsByBoro,
+    today, through, places, codeInfo, codeUse, visitsYear, visitsByBoro, wait,
     closures: closures.filter((c) => c.d >= from90), allClosures: closures,
     pests: latestPerPlace(pests.sort(newest)),
     // A restaurant with rats one week and only flies the next still counts for rats.
@@ -301,6 +306,27 @@ function findRepeats(full, info) {
     out.push({ c, n, bits: bits.join('') });
   }
   return out.sort((a, b) => b.n - a.n || info(a.c).r - info(b.c).r).slice(0, 4);
+}
+
+/**
+ * How long the city really takes to come back after a first visit of 14 points or
+ * more. Counted on first visits from one to two years ago, because nearly all of
+ * those have had their return visit. Null when there are too few to say.
+ * @returns {{n: number, median: number, month: number, from: string, to: string} | null}
+ *   n visits counted, median days, share back within 30 days
+ */
+export function returnWait(places, through, least = 100) {
+  const from = addDays(through, -730), to = addDays(through, -365);
+  const days = [];
+  for (const p of places) {
+    p.full.forEach((v, i) => {
+      if (v.t !== 'CI' || v.s < 14 || isShut(v) || v.d < from || v.d > to) return;
+      const next = p.full[i + 1];
+      if (next?.t[1] === 'R') days.push(toDay(next.d) - toDay(v.d));
+    });
+  }
+  if (days.length < least) return null;
+  return { n: days.length, median: median(days), month: days.filter((d) => d <= 30).length / days.length, from, to };
 }
 
 /** Percent of the sorted scores that are worse (higher) than this one. */

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { titleCase, street, address, slugify, repair } from '../bot/names.mjs';
-import { typeCode, actionCode, isoDate, windowState, buildModel } from '../bot/model.mjs';
+import { typeCode, actionCode, isoDate, windowState, buildModel, returnWait } from '../bot/model.mjs';
 import { describe } from '../bot/violations.mjs';
 import { chainOf } from '../bot/chains.mjs';
 import { check, contradictions, BadData } from '../bot/checks.mjs';
@@ -10,8 +10,9 @@ import { sundayOnOrBefore, snapshot } from '../bot/weekly.mjs';
 import { leadRows, leadsCsv } from '../bot/leads.mjs';
 import { closureMessages, after } from '../bot/after.mjs';
 import { fetchAll, getJson } from '../bot/fetch.mjs';
-import { fmtDate, fmtSpan, range, searchWords, list } from '../site/shared/format.mjs';
-import { fixture, place, FIRST, REOPEN, SHUT, OPEN, TODAY } from './fixture.mjs';
+import { fmtDate, fmtSpan, range, searchWords, list, roughly } from '../site/shared/format.mjs';
+import { explain } from '../site/shared/place.mjs';
+import { fixture, place, FIRST, AGAIN, REOPEN, SHUT, OPEN, TODAY } from './fixture.mjs';
 
 const visit = (d, t, s, g = '', a = 'V', v = []) => ({ d, t, s, g, a, v });
 
@@ -167,6 +168,29 @@ test('a label the city has reworded stops the update', () => {
   assert.match(found('action', 'Establishment Closed by DOHMH', 'Closed by the Health Department')[0], /20 of 20 restaurants that reopened have no closure on record/);
   assert.match(found('inspection_type', 'Cycle Inspection', 'Routine Inspection')[0], /Only 0 of 60 restaurants have a scored inspection/);
   assert.match(found('violation_description', 'Evidence of mice or live mice', 'Evidence of mouse activity')[0], /Only 20 of 60 citations under the city's pest codes/);
+});
+
+test('the wait for a return visit is measured, not assumed', () => {
+  const rows = Array.from({ length: 11 }, (_, i) => place(`WAIT ${i}`, [['2025-06-01', FIRST, 20, '', ['04L']], [`2025-${i < 2 ? '06-20' : i < 8 ? '09-06' : '12-01'}`, AGAIN, 10, 'A', ['10F']]])).flat();
+  const m = buildModel({ rows, zipNames: {}, today: TODAY });
+  assert.equal(m.wait, null, 'too few visits to say anything');
+  const w = returnWait(m.places, '2026-12-17', 10);
+  assert.deepEqual([w.n, w.median, Math.round(w.month * 100)], [11, 97, 18]);
+  assert.deepEqual([97, 33, 7, 60].map(roughly), ['about 3 months', 'about 5 weeks', 'about 1 week', 'about 2 months']);
+});
+
+test('an old inspection is never presented as today’s news', () => {
+  const m = buildModel({ rows: [
+    ...place('LONG AGO', [['2019-08-21', FIRST, 2, 'A', ['10F']], ['2022-07-07', FIRST, 33, '', ['04K', '04L']]]),
+    ...place('THIS YEAR', [['2025-03-01', FIRST, 5, 'A', ['10F']], ['2026-11-10', FIRST, 33, '', ['04K', '04L']]]),
+  ], zipNames: {}, today: TODAY });
+  assert.deepEqual(m.stillA.map((p) => p.name), ['This Year']);
+  assert.equal(m.totals.gapC, 1);
+  const old = { w: ['A', '2019-08-21', 2], k: ['2022-07-07', 'CI', 33, 2], h: [], gp: 1 };
+  assert.match(explain(old, TODAY), /That was on July 7, 2022, and the city’s records show no visit since\. Both the card and the kitchen may have changed\./);
+  assert.match(explain({ ...old, k: ['2026-11-10', 'CI', 33, 2] }, TODAY), /^The card still says A/);
+  assert.match(explain({ w: ['A', '2024-05-01', 9], k: ['2024-05-01', 'CI', 9, 0], h: [] }, TODAY), /no full inspection on record since May 1, 2024, so this may be out of date/);
+  assert.doesNotMatch(explain({ w: ['P', '2026-12-01', null], k: null, h: [] }, TODAY), /0 points/, 'a missing score is not a zero');
 });
 
 test('downloads are retried, and wrong questions are not', async () => {

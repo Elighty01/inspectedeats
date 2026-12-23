@@ -40,7 +40,7 @@ export function guides(kit) {
   return [{
     path: 'how-grades-work/', og: 'gap', title: 'How NYC restaurant grades work',
     desc: 'What A, B, C and Grade Pending mean, why an A can stay in the window after a bad inspection, and how often New York City inspects each restaurant.',
-    hero: `<div class="home-top inner"><div>${crumbs([])}<h1>How New York’s restaurant grades work</h1><p class="lead">Fewer points is better. The letter in the window can lag behind the kitchen by weeks.</p></div>${GAP_PICTURE}</div>`,
+    hero: `<div class="home-top inner"><div>${crumbs([])}<h1>How New York’s restaurant grades work</h1><p class="lead">Fewer points is better. The letter in the window can lag behind the kitchen by ${m.wait && m.wait.median < 45 ? 'weeks' : 'months'}.</p></div>${GAP_PICTURE}</div>`,
     body: prose(`<h2>Points become letters</h2>
 <p>Inspectors arrive without warning and add points for each violation, with more points for more serious ones.</p>
 <ul class="ranges"><li class="r-A"><b>A</b> 0 to 13 points</li><li class="r-B"><b>B</b> 14 to 27 points</li><li class="r-C"><b>C</b> 28 points or more</li></ul>
@@ -48,9 +48,11 @@ export function guides(kit) {
 <ol class="steps"><li><b>First visit.</b> Under 14 points earns an A right away. With 14 or more, the restaurant gets a score but no new grade, and the card from the last round stays in the window.</li>
 <li><b>Return visit.</b> The city comes back unannounced, no sooner than a week later. This score sets the grade.</li>
 <li><b>Hearing.</b> A restaurant that gets a B or C may post “Grade Pending” instead of the letter until it has had a chance to contest the violations at a hearing.</li></ol>
+${m.wait ? `<h2>How long the old card really stays up</h2>
+<p>The city’s guide says the return visit typically comes within a month. Its records show ${m.wait.median > 30 ? 'a longer wait' : 'about that'}: half of the restaurants waited ${num(m.wait.median)} days or more, and ${Math.round(m.wait.month * 100)}% were visited again within 30 days. That counts ${num(m.wait.n)} first visits of 14 points or more, from ${fmtDate(m.wait.from)} to ${fmtDate(m.wait.to)}.</p>` : ''}
 <p>That gap between the two visits is why ${num(m.stillA.filter((p) => p.win.g === 'A' && p.k.s >= 28).length)} restaurants <a href="${base}mismatched-grades/">show an A today after a visit in the C range</a>.</p>
 <h2>How often the city comes back</h2>
-<p>It depends on the last round. After a clean first visit, the next round starts in 11 to 13 months. After a first visit of 14 to 27 points it is 5 to 7 months, and after 28 or more it is 3 to 5 months.</p>
+<p>It depends on the last round. After a first visit under 14 points, the city plans the next round in 11 to 13 months. Otherwise the higher score of the two visits decides: 14 to 27 points means 5 to 7 months, and 28 or more means 3 to 5 months.</p>
 <h2>When the city shuts a restaurant</h2>
 <p>If a problem is an immediate danger to health and can’t be fixed on the spot, the inspector can close the restaurant. It reopens after a follow-up visit confirms the fix, usually with “Grade Pending” in the window. <a href="${base}closures/">See recent closures</a></p>
 <h2>What a grade can’t tell you</h2>

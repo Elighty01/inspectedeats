@@ -1,5 +1,5 @@
 // Home and the "what's new" lists.
-import { esc, num, plural, fmtDate, fmtSpan, addDays, time, inBorough, BOROUGHS } from '../shared/format.mjs';
+import { esc, num, plural, fmtDate, fmtSpan, addDays, time, inBorough, BOROUGHS, roughly } from '../shared/format.mjs';
 import { tile, chip, KEY } from '../shared/place.mjs';
 
 const pct = (x) => Math.round(x * 100);
@@ -38,7 +38,7 @@ export function home(kit) {
 </div>
 ${GAP_PICTURE}
 </div>
-<p class="fact"><b>${num(ac.length)}</b> restaurants have an A in the window right now, though their latest inspection scored in the C range. <a href="${base}mismatched-grades/">See the list</a></p>`;
+<p class="fact"><b>${num(ac.length)}</b> restaurants still have an A in the window after an inspection in the C range within the past year. <a href="${base}mismatched-grades/">See the list</a></p>`;
 
   const boroughs = m.boroughs.map((b) => `<tr><th scope="row"><a href="${base}${b.slug}/">${b.name}</a></th><td>${num(b.stat.n)}</td><td>${pct(b.stat.inA)}%</td><td>${pct(b.stat.pest)}%</td><td>${num(m.closures.filter((c) => c.p.boro === b.i && c.d >= addDays(m.through, -29)).length)}</td></tr>`).join('');
 
@@ -52,7 +52,7 @@ ${sponsor('home')}</section>
 <p>Restaurants where an inspector recorded each one.</p>
 ${bars(PEST_PAGES.map((p) => ({ label: p.name, href: `${base}pests/${p.slug}/`, value: pestCount(p.slug), text: num(pestCount(p.slug)) })).sort((a, b) => b.value - a.value), { max: top })}</section>
 <section><h2>Why an A can be out of date</h2>
-<ol class="steps"><li>The city visits without warning. Under 14 points earns an A on the spot.</li><li>With 14 points or more, nothing changes in the window. The old card stays up.</li><li>The city comes back, usually weeks later. Only that second visit sets a B or a C.</li></ol>
+<ol class="steps"><li>The city visits without warning. Under 14 points earns an A on the spot.</li><li>With 14 points or more, nothing changes in the window. The old card stays up.</li><li>The city comes back${m.wait ? `, typically after ${roughly(m.wait.median)}` : ' unannounced'}. Only that second visit sets a B or a C.</li></ol>
 <p><a href="${base}how-grades-work/">How grades work</a></p></section>
 <section><h2>Near-perfect this month</h2><p>2 points or fewer at their latest inspection.</p>${rows(best.slice(0, 4).map((p) => ({ p, d: p.k.d, s: p.k.s })), { boro: false })}<p><a href="${base}perfect-scores/">All near-perfect scores</a></p></section></div></div>
 ${ad()}
@@ -129,7 +129,7 @@ export function mismatched(kit) {
   return [{
     path: 'mismatched-grades/', og: 'gap', title: 'NYC restaurants with an A in the window but a C-range inspection',
     desc: `${num(ac.length)} New York City restaurants still show an A even though their latest inspection scored 28 points or more. See the list and why it happens.`,
-    hero: `<div class="home-top inner"><div>${crumbs([])}<h1>An A in the window, a C in the kitchen</h1><p class="lead">${plural(ac.length, 'restaurant')} still show an A, though their latest inspection scored 28 points or more. That is the C range.</p></div>${GAP_PICTURE}</div>`,
+    hero: `<div class="home-top inner"><div>${crumbs([])}<h1>An A in the window, a C in the kitchen</h1><p class="lead">${plural(ac.length, 'restaurant')} still show an A, though their latest inspection scored 28 points or more. That is the C range. Inspections over a year old are left out.</p></div>${GAP_PICTURE}</div>`,
     body: `<p>This is allowed. A first visit that scores 14 or more doesn’t change the card. The old grade stays up until the city comes back for a second, unannounced visit, and many kitchens clean up and keep their A. <a href="${base}how-grades-work/">How grades work</a></p>
 <p>Smaller gaps are common too: ${num(ab)} more restaurants show an A after a visit in the B range, and ${num(bc)} show a B after a visit in the C range.</p>
 ${boroughFilter(items.length)}${KEY}${rows(items.slice(0, 40), f)}${ad()}${items.length > 40 ? rows(items.slice(40, 400), f) : ''}${items.length > 400 ? `<p>Showing the latest 400 of ${num(items.length)}.</p>` : ''}`,

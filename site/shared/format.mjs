@@ -44,6 +44,19 @@ export const toDay = (iso) => Math.round(Date.parse(iso + 'T00:00:00Z') / DAY);
 export const fromDay = (n) => new Date(n * DAY).toISOString().slice(0, 10);
 export const addDays = (iso, n) => fromDay(toDay(iso) + n);
 
+/** A length of time the way people say it: 97 -> 'about 3 months', 33 -> 'about 5 weeks'. */
+export function roughly(days) {
+  const n = days < 60 ? Math.max(1, Math.round(days / 7)) : Math.round(days / 30.4);
+  return `about ${n} ${days < 60 ? 'week' : 'month'}${n === 1 ? '' : 's'}`;
+}
+
+/**
+ * How old an inspection can be before the site stops calling it current. The city
+ * plans at least one round a year, so after this long a visit is probably missing.
+ */
+export const OLD = 365;
+export const isOld = (iso, today) => toDay(today) - toDay(iso) > OLD;
+
 /** The city's scale: 0-13 points is A range, 14-27 is B range, 28 and up is C range. */
 export const range = (score) => (score == null ? '' : score <= 13 ? 'A' : score <= 27 ? 'B' : 'C');
 

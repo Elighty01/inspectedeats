@@ -9,7 +9,7 @@
 //  h visits, newest first: [date, type, points, grade, action, codes]
 //  r repeat problems: [code, times, bits], nb nearby, pg has a ready-made page
 
-import { esc, time, fmtDate, range, pts, plural, list, lower, phone, placeUrl, BOROUGHS, toDay } from './format.mjs';
+import { esc, time, fmtDate, range, pts, plural, list, lower, phone, placeUrl, BOROUGHS, toDay, isOld } from './format.mjs';
 
 export const WINDOW = {
   A: 'Grade A', B: 'Grade B', C: 'Grade C',
@@ -52,8 +52,15 @@ export function pair({ w, k, items = [], more = 0, foot }) {
 </div>`;
 }
 
-/** One plain sentence or two on why the card says what it says. */
+/** One plain sentence or two on why the card says what it says, and a warning when the record is old. */
 export function explain(p, today) {
+  const { w, k } = p;
+  // The city normally comes back within about a year. After a year and a half, say so.
+  const late = k && w[0] !== 'X' && !p.gp && toDay(today) - toDay(k[0]) > 540;
+  return `${why(p, today)}${late ? ` The city has no full inspection on record since ${fmtDate(k[0])}, so this may be out of date.` : ''}`;
+}
+
+function why(p, today) {
   const { w, k, x } = p;
   const g = w[0];
   if (g === 'X') {
@@ -63,7 +70,7 @@ export function explain(p, today) {
   if (g === 'P') {
     if (w[2] == null && x) return `The city ordered this restaurant closed on ${fmtDate(x[0])} and let it reopen on ${fmtDate(x[1])}. “Grade Pending” stays up until a later visit sets the grade.`;
     if (p.h.some((h) => h[0] === w[1] && h[1][1] === 'O' && 'PZ'.includes(h[3] || '-'))) return `The city let this restaurant reopen on ${fmtDate(w[1])}. “Grade Pending” stays up until a later visit sets the grade.`;
-    return `On its return visit this restaurant scored ${pts(w[2] ?? 0)}, which is in the ${range(w[2] ?? 0)} range. The owner can post “Grade Pending” until a hearing settles the grade.`;
+    return `${w[2] == null ? 'The grade from its return visit isn’t settled yet.' : `On its return visit this restaurant scored ${pts(w[2])}, which is in the ${range(w[2])} range.`} The owner can post “Grade Pending” until a hearing settles the grade.`;
   }
   if (g === 'N') {
     if (!k) return 'This restaurant has not had a full kitchen inspection yet, so there is nothing to grade.';
@@ -71,6 +78,7 @@ export function explain(p, today) {
     return `This restaurant has no letter grade yet. Its latest visit scored ${pts(k[2])}, which is in the ${range(k[2])} range, but the city’s records don’t show a grade for it.`;
   }
   if (p.gp) {
+    if (isOld(k[0], today)) return `The last inspection on record scored in the ${range(k[2])} range, but the card stayed ${g === 'A' ? 'an A' : `a ${g}`} because it was a first visit. That was on ${fmtDate(k[0])}, and the city’s records show no visit since. Both the card and the kitchen may have changed.`;
     if (k[1][1] === 'I') return `The card still says ${g} because the latest visit was a first visit. A first visit that scores 14 or more doesn’t change the card. The city comes back unannounced, and that return visit sets the new grade.`;
     return `The latest visit scored in the ${range(k[2])} range, but the city’s records don’t show a new grade for it yet.`;
   }

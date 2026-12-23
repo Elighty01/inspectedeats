@@ -27,7 +27,7 @@ export function makeKit(ctx) {
   const said = (s, max = 3) => {
     return s.length ? esc(s.slice(0, max).map((t, i) => (i ? lower(t) : t)).join(', ')) + (s.length > max ? ` <span class="small">and ${s.length - max} more</span>` : '') : 'No violations listed';
   };
-  const bars = (items, { max = 100, unit = '%' } = {}) => `<ul class="bars">${items.map((x) => `<li><span class="l">${x.href ? `<a href="${x.href}">${esc(x.label)}</a>` : esc(x.label)}</span><span class="track"><i style="width:${Math.max(0.6, (x.value / max) * 100).toFixed(1)}%"></i></span><b>${x.text ?? `${x.value}${unit}`}</b></li>`).join('')}</ul>`;
+  const bars = (items, { max = 100, unit = '%', long = false } = {}) => `<ul class="bars${long ? ' long' : ''}">${items.map((x) => `<li><span class="l">${x.href ? `<a href="${x.href}">${esc(x.label)}</a>` : esc(x.label)}</span><span class="track"><i style="width:${Math.max(0.6, (x.value / max) * 100).toFixed(1)}%"></i></span><b>${x.text ?? `${x.value}${unit}`}</b></li>`).join('')}</ul>`;
   const crumbs = (items) => `<nav class="crumbs" aria-label="Breadcrumb"><a href="${base}">Home</a>${items.map(([t, p]) => (p ? ` <a href="${base}${p}">${esc(t)}</a>` : '')).join('')}</nav>`;
   const boroughFilter = (n) => (n > 12 ? `<div class="filter" data-filter hidden><button type="button" aria-pressed="true" data-b="">All</button>${BOROUGHS.map((b, i) => `<button type="button" aria-pressed="false" data-b="${i}">${b.name}</button>`).join('')}</div>` : '');
 

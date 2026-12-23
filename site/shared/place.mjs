@@ -2,7 +2,7 @@
 // and the browser uses the same code for restaurants opened from search.
 //
 // Record format (short keys keep the data files small):
-//  i id, n name, u slug, b borough, a address, z zip, zn area names, zp zip has a page,
+//  i id, n name, u slug, b borough, a address, z zip, zn neighborhood, when the ZIP has only one, zp zip has a page,
 //  p phone, c cuisine, cs cuisine page, ch [chain, page], g [lat, lng],
 //  w [window grade, date, points], x [closed on, reopened on], gp card and kitchen disagree,
 //  k [date, type, points, critical count], q [better than % in zip, in city],
@@ -127,9 +127,9 @@ export function placeView(p, { base, codes, today, through, report }) {
   const crit = vs.filter((c) => info(c).crit);
   const rest = vs.filter((c) => !info(c).crit);
   const ordered = [...crit, ...rest];
-  const area = p.zn?.length ? p.zn[0] : boro.name;
+  const area = p.zn || '';
 
-  const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${base}">Home</a> <a href="${base}${boro.slug}/">${boro.name}</a>${p.zp ? ` <a href="${base}zip/${p.z}/">${esc(area)} ${p.z}</a>` : ''}</nav>`;
+  const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${base}">Home</a> <a href="${base}${boro.slug}/">${boro.name}</a>${p.zp ? ` <a href="${base}zip/${p.z}/">${esc(area || 'ZIP')} ${p.z}</a>` : ''}</nav>`;
   const hero = `${crumbs}
 <div class="place-top"><div>
 <h1>${esc(p.n)}</h1>
@@ -146,7 +146,7 @@ ${ordered.length ? `<ul class="vio">${ordered.map((c) => violation(c, info(c), b
 
   const repeats = p.r?.length ? `<section><h2>Problems that keep coming back</h2><ul class="reps">${p.r.map(([c, n, bits]) => `<li><span>${esc(info(c).t)}</span><span class="bits" aria-hidden="true">${[...bits].map((b) => `<i${b === '1' ? ' class="on"' : ''}></i>`).join('')}</span><span class="small">${n} of the last ${bits.length} visits</span></li>`).join('')}</ul></section>` : '';
 
-  const cmp = p.q && (p.q[0] != null || p.q[1] != null) ? `<section><h2>How it compares</h2><p>Share of restaurants it scored better than at the latest visit.</p><ul class="cmp">${p.q[0] != null ? share(esc(p.zn?.length ? `${area} (${p.z})` : `ZIP ${p.z}`), p.q[0]) : ''}${share('All of New York City', p.q[1])}</ul></section>` : '';
+  const cmp = p.q && (p.q[0] != null || p.q[1] != null) ? `<section><h2>How it compares</h2><p>Share of restaurants it scored better than at the latest visit.</p><ul class="cmp">${p.q[0] != null ? share(esc(area ? `${area} (${p.z})` : `ZIP ${p.z}`), p.q[0]) : ''}${share('All of New York City', p.q[1])}</ul></section>` : '';
 
   const near = p.nb?.length ? `<section><h2>Close by, with a good recent visit</h2><ul class="near">${p.nb.map(([i, n, u, a, s, m]) => `<li><a href="${placeUrl(base, i, u, 1)}">${esc(n)}</a><span class="small">${esc(a)}, ${Math.max(1, Math.round(m / 80))} min walk</span><span>${tile('A')} ${chip(s)}</span></li>`).join('')}</ul></section>` : '';
 

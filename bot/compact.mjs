@@ -8,7 +8,7 @@ export function compact(p, zipNames) {
     h: [...p.visits].reverse().map((v) => [v.d, v.t, v.s, v.g, v.a, v.v]),
   };
   const zn = zipLabel(zipNames[p.zip]);
-  if (zn.length) rec.zn = zn;
+  if (zn.length === 1) rec.zn = zn[0];
   if (p.zipPage) rec.zp = 1;
   if (p.phone) rec.p = p.phone;
   if (p.cuisine) rec.c = p.cuisine;

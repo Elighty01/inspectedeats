@@ -4,6 +4,8 @@ import { tile, chip, KEY } from '../shared/place.mjs';
 import { KINDS } from '../../bot/violations.mjs';
 
 const pct = (x) => (x == null ? 0 : Math.round(x * 100));
+/** "Sunset Park", "Chinatown and Lower East Side", or "Hudson Square, Little Italy and more" */
+const placeNames = (names) => (names.length > 2 ? `${names[0]}, ${names[1]} and more` : names.join(' and '));
 const compareTo = (a, b) => (Math.abs(a - b) <= 1 ? 'about the same as' : a > b ? 'above' : 'below');
 
 /** A sortable, filterable table of restaurants. Works as a plain table without scripts. */
@@ -38,7 +40,7 @@ export function boroughs(kit) {
 ${sponsor(b.slug)}<div class="cols wide"><section><h2>Closed recently</h2>${closed.length ? rows(closed.slice(0, 8), { found: (x) => shorts(x.codes, 2), end: (x) => (x.re ? `<span class="note">Reopened</span>` : tile('X')), boro: false }) : '<p>No closures in the last 90 days.</p>'}<p><a class="btn" href="${base}closures/${b.slug}/">All ${b.name} closures</a></p></section>
 <div class="side"><section><h2>In the windows now</h2>${windowBars(kit, s)}</section>
 <section><h2>Highest points in 30 days</h2>${worst.length ? rows(worst, { found: (x) => shorts(x.v.v, 2), end: (x) => chip(x.s), boro: false }) : '<p>None in this period.</p>'}</section></div></div>${ad()}
-<section><h2>Every ZIP code in ${inIt}</h2><p>Share of restaurants in the A range at their latest visit.</p>${bars(zips.map((z) => ({ label: `${z.zip} ${z.names[0] || ''}`.trim(), href: `${base}zip/${z.zip}/`, value: pct(z.stat.inA) })))}</section>`,
+<section><h2>Every ZIP code in ${inIt}</h2><p>Share of restaurants in the A range at their latest visit.</p>${bars(zips.map((z) => ({ label: `${z.zip} ${placeNames(z.names)}`.trim(), href: `${base}zip/${z.zip}/`, value: pct(z.stat.inA) })), { long: true })}</section>`,
       ld: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: kit.url('') }, { '@type': 'ListItem', position: 2, name: b.name, item: kit.url(`${b.slug}/`) }] },
     };
   });
@@ -53,12 +55,12 @@ export function zips(kit) {
     const near = m.zips.filter((o) => o !== z && o.boro === z.boro).sort((x, y) => Math.abs(x.zip - z.zip) - Math.abs(y.zip - z.zip)).slice(0, 6);
     const boroughA = pct(m.boroughs[z.boro].stat.inA);
     return {
-      path: `zip/${z.zip}/`, og: 'record', index: z.list.length >= 15, title: `${z.names[0] ? `${z.names[0]} (${z.zip})` : z.zip} restaurant inspections, ${b.name}`,
+      path: `zip/${z.zip}/`, og: 'record', index: z.list.length >= 15, title: z.names.length > 1 ? `${z.zip} restaurant inspections: ${z.names.join(', ')}` : `${z.names[0] ? `${z.names[0]} (${z.zip})` : z.zip} restaurant inspections, ${b.name}`,
       desc: `Health inspection results for ${plural(z.list.length, 'restaurant')} in ${area}, ${b.name} ${z.zip}. Compare window grades with what inspectors found.`,
-      hero: `${crumbs([[b.name, `${b.slug}/`]])}<h1>Restaurant inspections in ${z.names[0] ? `${esc(z.names[0])}, ${z.zip}` : z.zip}</h1><p class="lead">${z.names.length > 1 ? `This ZIP code covers ${esc(area)}. ` : ''}${plural(z.list.length, 'inspected restaurant')}, ${pct(s.inA)}% in the A range at the latest visit (${b.name}: ${boroughA}%).</p>`,
+      hero: `${crumbs([[b.name, `${b.slug}/`]])}<h1>Restaurant inspections in ${z.names.length === 1 ? `${esc(z.names[0])}, ${z.zip}` : `ZIP code ${z.zip}`}</h1><p class="lead">${z.names.length > 1 ? `This ZIP code covers ${esc(area)}. ` : ''}${plural(z.list.length, 'inspected restaurant')}, ${pct(s.inA)}% in the A range at the latest visit (${b.name}: ${boroughA}%).</p>`,
       body: `${facts([[num(s.gapC), 'show an A after a C-range visit'], [`${pct(s.pest)}%`, 'had pests at the latest visit'], [num(s.closed12), 'closed at least once in 12 months']])}${ad()}
 <section><h2>All restaurants in ${z.zip}</h2>${table(kit, z.list)}</section>
-<section><h2>Nearby ZIP codes</h2><p class="tags">${near.map((o) => `<a href="${base}zip/${o.zip}/">${o.zip}${o.names[0] ? ` ${esc(o.names[0])}` : ''}</a>`).join('')}</p></section>`,
+<section><h2>Nearby ZIP codes</h2><p class="tags">${near.map((o) => `<a href="${base}zip/${o.zip}/">${o.zip}${o.names.length ? ` ${esc(placeNames(o.names))}` : ''}</a>`).join('')}</p></section>`,
       ld: { '@type': 'BreadcrumbList', itemListElement: [['Home', ''], [b.name, `${b.slug}/`], [z.zip, `zip/${z.zip}/`]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: kit.url(p) })) },
     };
   });

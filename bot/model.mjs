@@ -358,7 +358,8 @@ function mostCommon(list) {
   return [...m].sort((a, b) => b[1] - a[1])[0][0];
 }
 /** 'Williamsburg (North)', 'Williamsburg (South)' -> one 'Williamsburg' */
+/** Neighborhoods in a ZIP code: "Williamsburg (North)" and "Williamsburg (South)" become one. */
 function zipLabel(z) {
-  return z ? [...new Set(z.n.map((s) => s.replace(/\s*\([^)]*\)/g, '').trim()))].slice(0, 3) : [];
+  return z ? [...new Set(z.n.map((s) => s.replace(/\s*\([^)]*\)/g, '').trim()))] : [];
 }
 export { zipLabel, toDay };

@@ -165,6 +165,7 @@ main section{margin:0 0 40px}
 
 .bars{list-style:none;padding:0}
 .bars li{display:grid;grid-template-columns:minmax(0,15rem) minmax(60px,1fr) 4.2rem;gap:14px;align-items:center;padding:6px 0}
+.bars.long li{grid-template-columns:minmax(0,23rem) minmax(60px,1fr) 4.2rem}
 .side .bars li,.cols.even .bars li{grid-template-columns:minmax(0,8.4rem) minmax(40px,1fr) 3.6rem}
 .track{height:16px;background:var(--wall);display:block}
 .track i{display:block;height:100%;background:var(--paint)}
@@ -296,7 +297,7 @@ footer p{max-width:86ch}
   .points b{font-size:2.7rem}
   .ticket{padding:14px 10px 18px}
   .ticket ul{font-size:.88rem}
-  .bars li{grid-template-columns:minmax(0,1fr) 3.6rem;gap:2px 12px}
+  .bars li,.bars.long li{grid-template-columns:minmax(0,1fr) 3.6rem;gap:2px 12px}
   .bars .track{grid-column:1/-1;grid-row:2;height:12px}
   .side .bars li,.cols.even .bars li{grid-template-columns:minmax(0,7.2rem) minmax(40px,1fr) 3.4rem;gap:12px}
   .side .bars .track,.cols.even .bars .track{grid-column:auto;grid-row:auto;height:16px}

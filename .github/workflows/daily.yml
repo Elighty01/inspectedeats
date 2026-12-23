@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 40
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.again.outputs.page_url }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -46,7 +46,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # GitHub sometimes needs a moment to notice the upload, so wait, and try twice.
+      - run: sleep 15
       - id: deploy
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 90
+      - id: again
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
       - run: sh bot/save.sh "Add weekly report"
       - run: node bot/after.mjs

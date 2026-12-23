@@ -149,6 +149,8 @@ footer p{max-width:86ch}
 /* Moving between pages: the restaurant's name travels from the list to its page */
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 .place-top h1{view-transition-name:place}
+.place-top h1.long{font-size:clamp(1.75rem,1.2rem + 2vw,2.8rem)}
+.place-top h1.longest{font-size:clamp(1.4rem,1.15rem + 1vw,2rem);line-height:1.08}
 .top{view-transition-name:board}
 @media print{
   .top,.tabs,.ad,.sponsor,.acts,.shop,footer .foot{display:none}

@@ -125,6 +125,9 @@ function visits(p, codes) {
   }).join('')}</div>`;
 }
 
+/** The name over the page. Long ones are set smaller, and may break after a slash. */
+const heading = (n) => `<h1${n.length > 60 ? ' class="longest"' : n.length > 32 ? ' class="long"' : ''}>${esc(n).replace(/\/(?=\S)/g, '/<wbr>')}</h1>`;
+
 /** What the score means: where it stands on the city's scale, and against other restaurants. */
 function meter(p, area) {
   const { k, q } = p;
@@ -154,7 +157,7 @@ export function placeView(p, { base, codes, today, through, report }) {
   const card = 'ABC'.includes(g) ? `Grade ${g}` : g === 'X' ? 'Ordered closed' : WINDOW[g];
   const hero = `${crumbs}
 <div class="place-top"><div class="say">
-<h1>${esc(p.n)}</h1>
+${heading(p.n)}
 <p class="where">${p.a ? `${esc(p.a)}, ` : ''}${boro.name}${p.z ? ` ${p.z}` : ''}${p.c ? `<br>${esc(p.c)}` : ''}</p>
 <p class="verdict">${verdict(p, today)}</p>
 </div><div class="scenebox">${storefront({ sign: p.n, g, points: k ? k[2] : null, r: k ? range(k[2]) : '', items: ordered.slice(0, 3).map((c) => info(c).s), more: Math.max(0, ordered.length - 3), none: k?.[2] ? 'The city lists no details' : undefined })}

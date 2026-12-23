@@ -36,6 +36,13 @@ test('points with nothing listed beside them are never called â€œno violationsâ€
   assert.match(clean, /No violations were recorded/);
 });
 
+test('a long name is set smaller, breaks after a slash, and stays safe', () => {
+  const h1 = (n) => placeView({ ...rec(['N', null, null], null), n }, { base: '/', codes: {}, today, through: today, report: () => '' }).hero.match(/<h1[^>]*>.*?<\/h1>/)[0];
+  assert.equal(h1('Joe & Co'), '<h1>Joe &amp; Co</h1>');
+  assert.equal(h1('Pour Authority/Little Flower/Orpheus Apollo'), '<h1 class="long">Pour Authority/<wbr>Little Flower/<wbr>Orpheus Apollo</h1>');
+  assert.match(h1(`${'Eats '.repeat(15)}<b>`), /^<h1 class="longest">.*&lt;b&gt;<\/h1>$/);
+});
+
 test('the pictures show the right letter, points and step, and stay hidden from screen readers', () => {
   const shop = (g, points, r) => storefront({ sign: 'EL <b>TORO</b>', g, points, r, items: ['Mice', 'Rats & roaches'], more: 2 });
   assert.match(shop('A', 41, 'C'), /^<div class="shop g-A" aria-hidden="true"/);

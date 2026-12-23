@@ -1,0 +1,436 @@
+{
+ "from": "2026-10-19",
+ "to": "2026-10-25",
+ "visits": 511,
+ "first": 410,
+ "firstA": 254,
+ "pests": {
+  "rats": 15,
+  "mice": 89,
+  "roaches": 32,
+  "flies": 91
+ },
+ "closures": [
+  {
+   "id": 50165178,
+   "name": "Richmond Pizza Hut",
+   "addr": "112-22 101st Avenue",
+   "boro": 3,
+   "zip": "11419",
+   "d": "2026-10-22",
+   "s": 63,
+   "found": [
+    "Rats",
+    "Food from an unapproved source",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Poor personal hygiene",
+    "Toilet not maintained",
+    "Single-use items misused"
+   ],
+   "re": ""
+  },
+  {
+   "id": 41430594,
+   "name": "1 Stop Patty Shop",
+   "addr": "1708 Amsterdam Avenue",
+   "boro": 0,
+   "zip": "10031",
+   "d": "2026-10-22",
+   "s": 47,
+   "found": [
+    "Mice",
+    "Roaches",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "No pest control contract",
+    "No food thermometer",
+    "No plan for refillable containers"
+   ],
+   "re": "2026-11-10"
+  },
+  {
+   "id": 50117809,
+   "name": "Ming Wong",
+   "addr": "61 Mott Street",
+   "boro": 0,
+   "zip": "10013",
+   "d": "2026-10-21",
+   "s": 106,
+   "found": [
+    "Roaches",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Unsuitable food equipment",
+    "No plan for refillable containers"
+   ],
+   "re": "2026-10-26"
+  },
+  {
+   "id": 50179356,
+   "name": "King Kong Nym",
+   "addr": "104 Mott Street",
+   "boro": 0,
+   "zip": "10013",
+   "d": "2026-10-21",
+   "s": 97,
+   "found": [
+    "Mice",
+    "Flies",
+    "Contaminated food",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Food cooled too slowly",
+    "Food from an unapproved source",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dishwashing not done properly"
+   ],
+   "re": "2026-10-26"
+  },
+  {
+   "id": 50107558,
+   "name": "Halal Xpress",
+   "addr": "221 Church Avenue",
+   "boro": 2,
+   "zip": "11218",
+   "d": "2026-10-21",
+   "s": 69,
+   "found": [
+    "Mice",
+    "Contaminated food",
+    "Cold food too warm",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Utensils stored badly",
+    "Dirty wiping cloths",
+    "Pesticide used improperly"
+   ],
+   "re": "2026-10-24"
+  },
+  {
+   "id": 50107082,
+   "name": "Xin Golden Hing Chinese Restaurant",
+   "addr": "1082 Bedford Avenue",
+   "boro": 2,
+   "zip": "11216",
+   "d": "2026-10-21",
+   "s": 67,
+   "found": [
+    "Roaches",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Food cooled too slowly",
+    "Food from an unapproved source",
+    "Conditions that attract pests",
+    "No pest control contract",
+    "Pesticide used improperly"
+   ],
+   "re": "2026-10-26"
+  },
+  {
+   "id": 50168199,
+   "name": "Honeybean Cafe & Bakery",
+   "addr": "1516 Castle Hill Avenue",
+   "boro": 1,
+   "zip": "10462",
+   "d": "2026-10-21",
+   "s": 55,
+   "found": [
+    "Mice",
+    "Contaminated food",
+    "Food from an unapproved source",
+    "Conditions that attract pests",
+    "Utensils stored badly"
+   ],
+   "re": "2026-10-23"
+  },
+  {
+   "id": 41149373,
+   "name": "Empire Szechuan Kyoto",
+   "addr": "193 Columbus Avenue",
+   "boro": 0,
+   "zip": "10023",
+   "d": "2026-10-20",
+   "s": 64,
+   "found": [
+    "Mice",
+    "Roaches",
+    "Flies",
+    "Contaminated food",
+    "Cold food too warm",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dishwashing not done properly"
+   ],
+   "re": "2026-10-26"
+  },
+  {
+   "id": 50114977,
+   "name": "Avo",
+   "addr": "601 Lexington Avenue",
+   "boro": 0,
+   "zip": "10022",
+   "d": "2026-10-20",
+   "s": 64,
+   "found": [
+    "Roaches",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Worn food surface"
+   ],
+   "re": "2026-10-27"
+  },
+  {
+   "id": 50113419,
+   "name": "Back Home Bakery",
+   "addr": "3524 Church Avenue",
+   "boro": 2,
+   "zip": "11203",
+   "d": "2026-10-19",
+   "s": 49,
+   "found": [
+    "Rats",
+    "Mice",
+    "Roaches",
+    "Contaminated food",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Pesticide used improperly"
+   ],
+   "re": ""
+  },
+  {
+   "id": 50188065,
+   "name": "Amelie Cafe",
+   "addr": "860 Manhattan Avenue",
+   "boro": 2,
+   "zip": "11222",
+   "d": "2026-10-19",
+   "s": 41,
+   "found": [
+    "Hot food too cool",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Toilet problem"
+   ],
+   "re": "2026-10-27"
+  }
+ ],
+ "top": [
+  {
+   "id": 50179356,
+   "name": "King Kong Nym",
+   "addr": "104 Mott Street",
+   "boro": 0,
+   "zip": "10013",
+   "d": "2026-10-21",
+   "s": 97,
+   "found": [
+    "Mice",
+    "Flies",
+    "Contaminated food",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Food cooled too slowly",
+    "Food from an unapproved source",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dishwashing not done properly"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50107558,
+   "name": "Halal Xpress",
+   "addr": "221 Church Avenue",
+   "boro": 2,
+   "zip": "11218",
+   "d": "2026-10-21",
+   "s": 69,
+   "found": [
+    "Mice",
+    "Contaminated food",
+    "Cold food too warm",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Utensils stored badly",
+    "Dirty wiping cloths",
+    "Pesticide used improperly"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50107082,
+   "name": "Xin Golden Hing Chinese Restaurant",
+   "addr": "1082 Bedford Avenue",
+   "boro": 2,
+   "zip": "11216",
+   "d": "2026-10-21",
+   "s": 67,
+   "found": [
+    "Roaches",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Food cooled too slowly",
+    "Food from an unapproved source",
+    "Conditions that attract pests",
+    "No pest control contract",
+    "Pesticide used improperly"
+   ],
+   "shut": true
+  },
+  {
+   "id": 40928943,
+   "name": "Baku Palace",
+   "addr": "2001 Emmons Avenue",
+   "boro": 2,
+   "zip": "11235",
+   "d": "2026-10-22",
+   "s": 65,
+   "found": [
+    "Flies",
+    "Contaminated food",
+    "Food cooled too slowly",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Dishwashing not done properly",
+    "No hand-washing sign"
+   ],
+   "shut": false
+  },
+  {
+   "id": 41149373,
+   "name": "Empire Szechuan Kyoto",
+   "addr": "193 Columbus Avenue",
+   "boro": 0,
+   "zip": "10023",
+   "d": "2026-10-20",
+   "s": 64,
+   "found": [
+    "Mice",
+    "Roaches",
+    "Flies",
+    "Contaminated food",
+    "Cold food too warm",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dishwashing not done properly"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50114977,
+   "name": "Avo",
+   "addr": "601 Lexington Avenue",
+   "boro": 0,
+   "zip": "10022",
+   "d": "2026-10-20",
+   "s": 64,
+   "found": [
+    "Roaches",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Worn food surface"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50165178,
+   "name": "Richmond Pizza Hut",
+   "addr": "112-22 101st Avenue",
+   "boro": 3,
+   "zip": "11419",
+   "d": "2026-10-22",
+   "s": 63,
+   "found": [
+    "Rats",
+    "Food from an unapproved source",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Poor personal hygiene",
+    "Toilet not maintained",
+    "Single-use items misused"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50168199,
+   "name": "Honeybean Cafe & Bakery",
+   "addr": "1516 Castle Hill Avenue",
+   "boro": 1,
+   "zip": "10462",
+   "d": "2026-10-21",
+   "s": 55,
+   "found": [
+    "Mice",
+    "Contaminated food",
+    "Food from an unapproved source",
+    "Conditions that attract pests",
+    "Utensils stored badly"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50183387,
+   "name": "Brooklyn Improv",
+   "addr": "64 North 9th Street",
+   "boro": 2,
+   "zip": "11249",
+   "d": "2026-10-21",
+   "s": 55,
+   "found": [
+    "Mice",
+    "Flies",
+    "Contaminated food",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dishwashing not done properly"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50070510,
+   "name": "Gyro Corner NYC",
+   "addr": "32-69 Francis Lewis Boulevard",
+   "boro": 3,
+   "zip": "11358",
+   "d": "2026-10-21",
+   "s": 54,
+   "found": [
+    "Flies",
+    "Live animals",
+    "Cold food too warm",
+    "Food cooled too slowly",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment"
+   ],
+   "shut": false
+  }
+ ]
+}

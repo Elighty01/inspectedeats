@@ -1,0 +1,351 @@
+{
+ "from": "2026-11-02",
+ "to": "2026-11-08",
+ "visits": 452,
+ "first": 350,
+ "firstA": 189,
+ "pests": {
+  "rats": 7,
+  "mice": 77,
+  "roaches": 34,
+  "flies": 104
+ },
+ "closures": [
+  {
+   "id": 41538119,
+   "name": "Famous Last Words",
+   "addr": "925 Fulton Street",
+   "boro": 2,
+   "zip": "11238",
+   "d": "2026-11-07",
+   "s": 35,
+   "found": [
+    "Flies",
+    "Contaminated food",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "No pest control contract",
+    "No plan for refillable containers"
+   ],
+   "re": ""
+  },
+  {
+   "id": 50112513,
+   "name": "The Swiss Slice",
+   "addr": "1290 Nostrand Avenue",
+   "boro": 2,
+   "zip": "11226",
+   "d": "2026-11-05",
+   "s": 45,
+   "found": [
+    "Roaches",
+    "Flies",
+    "Hot food too cool",
+    "Conditions that attract pests",
+    "No pest control contract",
+    "Poor personal hygiene"
+   ],
+   "re": "2026-11-09"
+  },
+  {
+   "id": 50105790,
+   "name": "Chomp Chomp",
+   "addr": "78 East 1st Street",
+   "boro": 0,
+   "zip": "10009",
+   "d": "2026-11-04",
+   "s": 70,
+   "found": [
+    "Sewage or waste water",
+    "Flies",
+    "Cold food too warm",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Food thawed the wrong way",
+    "Single-use items misused",
+    "No plan for refillable containers"
+   ],
+   "re": "2026-11-17"
+  },
+  {
+   "id": 41545589,
+   "name": "Addeo's Riverdale Pizzeria",
+   "addr": "5654 Riverdale Avenue",
+   "boro": 1,
+   "zip": "10471",
+   "d": "2026-11-04",
+   "s": 45,
+   "found": [
+    "Flies",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Not enough fridges or warmers",
+    "Food left unprotected",
+    "Conditions that attract pests"
+   ],
+   "re": "2026-11-06"
+  },
+  {
+   "id": 41534382,
+   "name": "The Suny Maritime U. Vanderclute - (Messdeck in Lot 6)",
+   "addr": "6 Pennyfield Avenue",
+   "boro": 1,
+   "zip": "10465",
+   "d": "2026-11-04",
+   "s": 36,
+   "found": [
+    "Roaches",
+    "Flies",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Garbage stored badly"
+   ],
+   "re": ""
+  },
+  {
+   "id": 40904467,
+   "name": "Bension Kohen",
+   "addr": "564 East New York Avenue",
+   "boro": 2,
+   "zip": "11225",
+   "d": "2026-11-02",
+   "s": 40,
+   "found": [
+    "Mice",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "No pest control contract"
+   ],
+   "re": "2026-11-18"
+  }
+ ],
+ "top": [
+  {
+   "id": 50108139,
+   "name": "Nha Minh",
+   "addr": "915 Wyckoff Avenue",
+   "boro": 3,
+   "zip": "11385",
+   "d": "2026-11-07",
+   "s": 111,
+   "found": [
+    "Cold food too warm",
+    "Hot food too cool",
+    "Not enough fridges or warmers",
+    "Unclean food surfaces",
+    "No food thermometer",
+    "Toilet problem",
+    "Eating or smoking in the kitchen",
+    "No approved food safety plan",
+    "Single-use items misused",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50146844,
+   "name": "El Quetzalito",
+   "addr": "35-09 Junction Boulevard",
+   "boro": 3,
+   "zip": "11368",
+   "d": "2026-11-02",
+   "s": 75,
+   "found": [
+    "Flies",
+    "Contaminated food",
+    "Cold food too warm",
+    "Not enough fridges or warmers",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50189301,
+   "name": "Tienda Guatemalteca Sabor Chapin",
+   "addr": "38-22 108th Street",
+   "boro": 3,
+   "zip": "11368",
+   "d": "2026-11-05",
+   "s": 75,
+   "found": [
+    "Roaches",
+    "Flies",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Food cooled too slowly",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "No food thermometer",
+    "Dirty wiping cloths",
+    "Pesticide used improperly",
+    "Worn food surface",
+    "No hand-washing sign"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50112925,
+   "name": "Gazab",
+   "addr": "179 Essex Street",
+   "boro": 0,
+   "zip": "10002",
+   "d": "2026-11-04",
+   "s": 69,
+   "found": [
+    "Mice",
+    "Roaches",
+    "Flies",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Dishwashing not done properly",
+    "Poor personal hygiene",
+    "Utensils stored badly",
+    "Single-use items misused"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50156376,
+   "name": "Cello's",
+   "addr": "36 Saint Marks Place",
+   "boro": 0,
+   "zip": "10003",
+   "d": "2026-11-06",
+   "s": 63,
+   "found": [
+    "Flies",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Dishwashing not done properly",
+    "Poor personal hygiene",
+    "Dirty wiping cloths",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50076292,
+   "name": "1 Quetzal",
+   "addr": "7210 New Utrecht Avenue",
+   "boro": 2,
+   "zip": "11228",
+   "d": "2026-11-07",
+   "s": 58,
+   "found": [
+    "Mice",
+    "Roaches",
+    "Flies",
+    "Contaminated food",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Dishwashing not done properly",
+    "No pest control contract",
+    "No food thermometer",
+    "Pesticide used improperly",
+    "Toilet not maintained",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50174577,
+   "name": "Tulum Cafeteria",
+   "addr": "66-14 Myrtle Avenue",
+   "boro": 3,
+   "zip": "11385",
+   "d": "2026-11-02",
+   "s": 58,
+   "found": [
+    "Contaminated food",
+    "Cold food too warm",
+    "Hand-washing sink problem",
+    "Not enough fridges or warmers",
+    "Food left unprotected",
+    "Plumbing or drainage problem",
+    "Utensils stored badly",
+    "Food thawed the wrong way",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
+   "id": 40607604,
+   "name": "El Nuevo Cafe Latino",
+   "addr": "144-11 Jamaica Avenue",
+   "boro": 3,
+   "zip": "11435",
+   "d": "2026-11-04",
+   "s": 56,
+   "found": [
+    "Mice",
+    "Flies",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50186673,
+   "name": "Hana Asian Bistro",
+   "addr": "150-03 Crossbay Boulevard",
+   "boro": 3,
+   "zip": "11417",
+   "d": "2026-11-04",
+   "s": 56,
+   "found": [
+    "Mice",
+    "Contaminated food",
+    "Cold food too warm",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Pesticide used improperly"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50175125,
+   "name": "Lenlen",
+   "addr": "40 East 20th Street",
+   "boro": 0,
+   "zip": "10003",
+   "d": "2026-11-04",
+   "s": 54,
+   "found": [
+    "Cold food too warm",
+    "Raw food without a warning",
+    "Food left unprotected",
+    "Plumbing or drainage problem",
+    "Dishwashing not done properly",
+    "No approved food safety plan",
+    "No hand-washing sign"
+   ],
+   "shut": false
+  }
+ ]
+}

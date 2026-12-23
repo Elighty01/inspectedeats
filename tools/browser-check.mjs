@@ -95,6 +95,38 @@ for (const [device, opts] of [['desktop', { viewport: { width: 1280, height: 900
     await go('r/nothing-here/');
     assert.match(await page.textContent('h1'), /isn’t here/);
   });
+  await step(`${device}: the doors open by themselves, and close and open when pressed`, async () => {
+    await go('');
+    const door = () => page.$eval('.home-top .shop', (s) => Number(getComputedStyle(s).getPropertyValue('--door')));
+    await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.home-top .shop')).getPropertyValue('--door')) > 0.97);
+    const stage = await page.$('.home-top .stage');
+    await stage.scrollIntoViewIfNeeded();
+    const press = async () => { const b = await stage.boundingBox(); await (opts.hasTouch ? page.touchscreen.tap(b.x + b.width * 0.62, b.y + b.height * 0.6) : page.mouse.click(b.x + b.width * 0.62, b.y + b.height * 0.6)); await page.waitForTimeout(1200); };
+    await press();
+    assert.ok(await door() < 0.03, 'the doors did not close');
+    await press();
+    assert.ok(await door() > 0.97, 'the doors did not open again');
+  });
+  await step(`${device}: the card in the explainer follows the city's rules`, async () => {
+    await go('');
+    const set = async (visit, points) => {
+      await page.check(`.try input[value=${visit}]`, { force: true });
+      await page.$eval('.try input[type=range]', (i, n) => { i.value = n; i.dispatchEvent(new Event('input', { bubbles: true })); }, points);
+      const turned = await page.$eval('.try .wincard', (w) => ((parseInt(w.style.getPropertyValue('--flip'), 10) || 0) / 180) % 2);
+      return page.$$eval('.try .wincard .letter', (l, i) => l[i].textContent, turned);
+    };
+    // A first visit never changes the card. A return visit sets it.
+    for (const [visit, points, card] of [['first', 33, 'A'], ['first', 20, 'A'], ['return', 20, 'B'], ['return', 40, 'C'], ['first', 60, 'A'], ['return', 13, 'A'], ['return', 28, 'C'], ['return', 27, 'B']]) assert.equal(await set(visit, points), card, `${visit} visit, ${points} points`);
+    assert.match(await page.textContent('.try .says'), /27 points on a return visit is a B/);
+  });
+  await step(`${device}: a column in the history opens its visit`, async () => {
+    const many = await page.evaluate(async (u) => { for (let s = 0; s < 60; s++) { const d = await (await fetch(`${u}data/r/${s}.json`)).json(); const r = Object.values(d).find((x) => x.pg && x.h.filter((h) => h[2] != null && /^[CPX][IR]/.test(h[1])).length > 3); if (r) return `r/${r.u}-${r.i}/`; } return null; }, url);
+    if (!many) return;
+    await go(many);
+    await page.click('.plot li:nth-child(2) a');
+    await page.waitForSelector('.visit.here');
+    assert.equal(await page.$eval('.visit.here', (v) => v.tagName === 'DETAILS' ? v.open : true), true);
+  });
   await step(`${device}: borough filter and list tools work`, async () => {
     await go('closures/');
     const all = (await page.$$('.rows > li:not([hidden])')).length;
@@ -122,7 +154,14 @@ const plain = await (await browser.newContext({ javaScriptEnabled: false })).new
 await step('without JavaScript the records are still readable', async () => {
   await plain.goto(`${url}closures/`);
   await plain.click('.rows .who a');
-  assert.ok(await plain.$('.pair') && await plain.$('.vio, .visits'));
+  assert.ok(await plain.$('.verdict') && await plain.$('.vio, .visits'));
+  assert.ok(await plain.$eval('.shop .ticket', (t) => t.getBoundingClientRect().height > 40), 'the doors stand open without scripts');
+});
+await step('with less motion asked for, nothing moves and everything shows', async () => {
+  const calm = await (await browser.newContext({ reducedMotion: 'reduce' })).newPage();
+  await calm.goto(url);
+  assert.equal(await calm.evaluate(() => document.getAnimations().length), 0);
+  assert.equal(await calm.$eval('.home-top .shop', (s) => Number(getComputedStyle(s).getPropertyValue('--door'))), 1);
 });
 await browser.close();
 console.log(`${done} passed, ${problems.length} failed`);

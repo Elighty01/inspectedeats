@@ -64,7 +64,7 @@
 .bar::before{left:0;right:0;bottom:100%;height:var(--d);background:var(--t);transform-origin:0 100%;transform:skewX(-45deg)}
 .bar::after{left:100%;top:0;bottom:0;width:var(--d);background:var(--s);transform-origin:0 0;transform:skewY(-45deg)}
 .bar b{position:absolute;bottom:calc(100% + 10px);left:calc(50% + 4px);transform:translateX(-50%);padding:0 4px;border-radius:4px;background:#fff;font:750 1.02rem/1.3 var(--sign);font-stretch:106%;color:var(--ink);font-variant-numeric:tabular-nums}
-.bar i{position:absolute;bottom:calc(100% + 32px);left:50%;transform:translateX(-50%);font:700 .84rem/1.2 var(--text);color:var(--red)}
+.bar.shut b::before{content:"Closed";display:block;font:700 .84rem/1.1 var(--text);color:var(--red)}
 .when{position:absolute;top:calc(100% + 4px);left:-8px;right:-14px;text-align:center;font-size:.84rem;line-height:1.25;color:var(--soft);padding-top:5px}
 .band{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed #8ba59b;font-size:.86rem;color:var(--soft);text-align:right;line-height:1.5}
 .hist figcaption{font-size:.95rem;color:var(--soft);margin-top:12px}
@@ -130,7 +130,7 @@
   .plot ol{padding-right:70px}
   .plot{height:176px}
   .band{font-size:.8rem}
-  .bar i{display:none}
+  .bar.shut b::before{font-size:.74rem}
   .when{font-size:.76rem}
   .visit summary,.visit>p{grid-template-columns:minmax(0,1fr) auto minmax(32px,auto)}
   .visit .d{grid-column:1/-1}

@@ -106,7 +106,7 @@ function history(p) {
     const shut = h[4] === 'X' || h[4] === 'Y';
     const [y, m] = h[0].split('-');
     const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1];
-    return `<li><a class="bar r-${range(h[2])}" href="#v${i}" style="height:max(3px,${at(h[2])})" aria-label="${fmtDate(h[0])}: ${pts(h[2])}${shut ? ', ordered closed' : ''}"><b>${h[2]}</b>${shut ? '<i>Closed</i>' : ''}</a><span class="when" aria-hidden="true">${mon}<br>${y}</span></li>`;
+    return `<li><a class="bar r-${range(h[2])}${shut ? ' shut' : ''}" href="#v${i}" style="height:max(3px,${at(h[2])})" aria-label="${fmtDate(h[0])}: ${pts(h[2])}${shut ? ', ordered closed' : ''}"><b>${h[2]}</b></a><span class="when" aria-hidden="true">${mon}<br>${y}</span></li>`;
   }).join('');
   return `<figure class="hist"><div class="plot"><span class="band" style="bottom:${at(13.5)}" aria-hidden="true">A up to 13</span><span class="band" style="bottom:${at(27.5)}" aria-hidden="true">B up to 27</span><ol>${bars}</ol></div>
 <figcaption>Points at each full inspection, oldest to newest. Lower is better. Press a column to see that visit.</figcaption></figure>`;

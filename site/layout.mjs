@@ -63,7 +63,7 @@ export function makeKit(ctx) {
 ${allow ? '' : '<meta name="robots" content="noindex,follow">\n'}<meta name="theme-color" content="${FIELDS[field] || FIELDS.taxi}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="${esc(settings.name)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${esc(url(path))}"><meta property="og:image" content="${esc(url(`img/share-${og}.png`))}">
+<meta property="og:url" content="${esc(url(path))}"><meta property="og:image" content="${esc(url(`img/share-${og}.jpg`))}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${base}img/icon.svg" type="image/svg+xml"><link rel="icon" href="${base}img/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="${base}img/icon-180.png">
 <link rel="manifest" href="${base}site.webmanifest"><link rel="alternate" type="application/rss+xml" title="Closures" href="${base}feeds/closures.xml">

@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { buildModel } from '../bot/model.mjs';
 import { updateWeekly } from '../bot/weekly.mjs';
+import { weekly } from '../site/pages/weekly.mjs';
 import { build } from '../site/build.mjs';
 import { audit, readSite, fromCity, fromPage, sample } from '../bot/audit.mjs';
 import settings from '../settings.mjs';
@@ -32,6 +33,21 @@ test('a full site is built, and every link works', () => {
   assert.deepEqual(seen.broken, []);
   assert.deepEqual(seen.slips, []);
   for (const p of ['index.html', '404.html', 'closures/index.html', 'closures/bronx/index.html', 'pests/mice/index.html', 'mismatched-grades/index.html', 'zip/11211/index.html', 'chain/dunkin/index.html', 'violations/index.html', 'weekly/index.html', 'feeds/closures.xml', 'sitemap.xml', 'data/closures-90-days.csv', 'search/index.json', 'geo/index.json', '.nojekyll']) assert.ok(s.has(p), p);
+});
+
+test('a weekly report says when numbers are still coming in, and compares complete weeks only', () => {
+  const report = (from, to, n, more) => ({
+    from, to, visits: 400, first: 200, firstA: 100, pests: { rats: 1, mice: 2, roaches: 0, flies: 3 }, top: [], ...more,
+    closures: Array.from({ length: n }, (_, i) => ({ id: i, name: `Spot ${i}`, addr: '1 Main Street', boro: i % 2, zip: '10001', d: to, s: 50, found: ['Mice'], re: i < 2 ? to : '' })),
+  });
+  const show = (...weeks) => weekly({ weeks, model: { places: [] }, base: '/', crumbs: () => '', bars: () => '', said: (x) => x.join(', '), ad: () => '', href: () => '#', url: (u) => u, settings: { name: 'Site' } });
+  const [index, newest, older] = show(report('2026-12-14', '2026-12-20', 4, { soFar: true }), report('2026-12-07', '2026-12-13', 7), report('2026-11-30', '2026-12-06', 9));
+  assert.match(newest.hero, /<h1>4 restaurants ordered closed so far <span class="dates">Dec 14 to 20, 2026<\/span><\/h1>.*can still go up\./s);
+  assert.doesNotMatch(newest.hero + newest.body, /than the week before|the most closures/, 'no claims from half a week, and none from a tie');
+  assert.match(older.hero, /<h1>7 restaurants ordered closed <span class="dates">Dec 7 to 13, 2026<\/span><\/h1>.*shut 7 restaurants, 2 fewer than the week before\./s);
+  assert.match(older.body, /Manhattan had the most closures, with 4\. 2 of the closed restaurants have reopened since\./);
+  assert.equal(index.body.match(/so far/g).length, 1);
+  assert.match(show(report('2026-12-07', '2026-12-13', 1))[1].body, /The restaurant is in Manhattan and has reopened since\./);
 });
 
 test('names from the city cannot run code on the page', () => {

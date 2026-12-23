@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { esc, fmtDate, addDays, BOROUGHS, searchWords, plural, pts, fmtSpan, inBorough, range } from './shared/format.mjs';
+import { esc, num, fmtDate, addDays, BOROUGHS, searchWords, plural, pts, fmtSpan, inBorough, range } from './shared/format.mjs';
 import { placeView, placeMeta, fieldOf } from './shared/place.mjs';
 import { makeKit } from './layout.mjs';
 import { compact, line } from '../bot/compact.mjs';
@@ -137,7 +137,7 @@ ${items.map((x) => `<item><title>${esc(x.title)}</title><link>${esc(x.link)}</li
   BOROUGHS.forEach((b, i) => feed(`closures-${b.slug}`, `Restaurant closures in ${inBorough(i)}`, `Restaurants ordered closed in ${inBorough(i)}.`, model.closures.filter((c) => c.p.boro === i).slice(0, 60).map(shutItem)));
   feed('pests', 'NYC restaurants cited for pests', 'Restaurants where inspectors recorded rats, mice, roaches or flies.', model.pests.slice(0, 80).map((x) => ({ title: `${x.kinds.join(', ').replace(/^./, (c) => c.toUpperCase())}: ${x.p.name}, ${BOROUGHS[x.p.boro].name}`, link: link(x.p), id: `pest-${x.p.id}-${x.d}`, d: x.d, text: `Inspected ${fmtDate(x.d)}. ${spot(x.p)}.${x.s != null ? ` Scored ${pts(x.s)}.` : ''}` })));
   feed('mismatched-grades', 'NYC restaurants with an A in the window and a C-range inspection', 'The card says A, but the latest visit scored 28 points or more.', model.stillA.filter((p) => p.win.g === 'A' && p.k.s >= 28).slice(0, 80).map((p) => ({ title: `${p.name}, ${BOROUGHS[p.boro].name}: A in the window, ${pts(p.k.s)} at the latest visit`, link: link(p), id: `gap-${p.id}-${p.k.d}`, d: p.k.d, text: `${spot(p)}. Inspected ${fmtDate(p.k.d)}. Found: ${short(p.k.v)}.` })));
-  feed('weekly', 'Weekly NYC restaurant closure reports', 'One report a week on closures, high scores and pests.', weeks.slice(0, 20).map((w) => ({ title: `${plural(w.closures.length, 'restaurant')} ordered closed, ${fmtSpan(w.from, w.to)}`, link: kit.url(`weekly/${w.to}/`), id: `week-${w.to}`, d: w.to, text: `${w.closures.length} closures from ${w.visits} full inspections.` })));
+  feed('weekly', 'Weekly NYC restaurant closure reports', 'One report a week on closures, high scores and pests.', weeks.slice(0, 20).map((w) => ({ title: `${plural(w.closures.length, 'restaurant')} ordered closed${w.soFar ? ' so far' : ''}, ${fmtSpan(w.from, w.to)}`, link: kit.url(`weekly/${w.to}/`), id: `week-${w.to}`, d: w.to, text: `${plural(w.closures.length, 'closure')} from ${num(w.visits)} full inspections${w.soFar ? ' published so far' : ''}.` })));
 
   // ---- For search engines and ad networks ---------------------------------------------
   const urls = (list) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${list.map(([u, d]) => `<url><loc>${esc(kit.url(u))}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;

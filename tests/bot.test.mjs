@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { titleCase, street, address, slugify, repair } from '../bot/names.mjs';
 import { typeCode, actionCode, isoDate, windowState, buildModel, returnWait } from '../bot/model.mjs';
 import { describe } from '../bot/violations.mjs';
 import { chainOf } from '../bot/chains.mjs';
 import { check, contradictions, BadData } from '../bot/checks.mjs';
 import { csv } from '../bot/csv.mjs';
-import { sundayOnOrBefore, snapshot } from '../bot/weekly.mjs';
+import { sundayOnOrBefore, snapshot, updateWeekly } from '../bot/weekly.mjs';
 import { leadRows, leadsCsv, onRecord } from '../bot/leads.mjs';
 import { closureMessages, after } from '../bot/after.mjs';
 import { untold } from '../bot/sent.mjs';
@@ -224,6 +227,44 @@ test('weekly reports cover Monday to Sunday', () => {
   assert.ok(s.top[0].s >= s.top[1].s);
 });
 
+test('a weekly report grows while the city catches up, and is then kept for good', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'weekly-'));
+  const saved = () => JSON.parse(fs.readFileSync(path.join(dir, '2026-12-13.json'), 'utf8'));
+  /** 60 inspections in the week that ends on this Sunday. The second one is a closure. */
+  let id = 50300000;
+  const week = (sunday) => Array.from({ length: 60 }, (_, i) => {
+    const camis = String(id++), shut = i === 1;
+    return (more = []) => place(`SPOT ${camis}`, [[addDays(sunday, -(i % 5) - 2), FIRST, shut ? 70 : 10 + (i % 20), '', ['04L'], ...(shut ? [SHUT] : [])], ...more], { camis });
+  });
+  const [dec13, dec20, jan10] = ['2026-12-13', '2026-12-20', '2027-01-10'].map(week);
+  const all = (...lists) => lists.flat().flatMap((make) => make());
+  const report = (rows, today) => updateWeekly(buildModel({ rows: [...rows, ...place('LATEST', [[addDays(today, -2), FIRST, 5, 'A', []]], { camis: '50399999' })], zipNames: {}, today }), dir, { log: () => {} });
+
+  // Thursday: six inspections, the closure among them, aren't published yet.
+  const [first] = report(all(dec13.filter((_, i) => i % 10 !== 1)), '2026-12-17');
+  assert.deepEqual([first.to, first.visits, first.closures.length, first.soFar], ['2026-12-13', 54, 0, true]);
+  // Saturday: they are in. The page shows them, and the repository isn't changed for it.
+  const [now] = report(all(dec13), '2026-12-19');
+  assert.deepEqual([now.visits, now.closures.length, now.soFar, saved().visits], [60, 1, true, 54]);
+  // The next Thursday, a new report comes out and this one is saved with it.
+  const both = report(all(dec13, dec20), '2026-12-24');
+  assert.deepEqual(both.map((w) => [w.to, w.visits, w.soFar]), [['2026-12-20', 60, true], ['2026-12-13', 60, false]]);
+  assert.deepEqual([saved().visits, saved().closures.length, saved().final], [60, 1, undefined]);
+
+  // A closed restaurant that leaves the city's records keeps its place in the report.
+  const without = report(all(dec13.filter((_, i) => i !== 1), dec20), '2026-12-30').at(-1);
+  assert.deepEqual([without.visits, without.closures.length, without.top[0].s], [60, 1, 70]);
+
+  // A month later it is final. What the city changes after that no longer touches its numbers.
+  report(all(dec13, dec20, jan10), '2027-01-14');
+  assert.equal(saved().final, true);
+  assert.equal(saved().closures[0].re, '');
+  const later = report([...all(dec13.slice(2, 9), dec20, jan10), ...dec13[1]([['2027-03-01', REOPEN, 0, 'P', [], OPEN]])], '2027-03-10').at(-1);
+  assert.deepEqual([later.visits, later.closures.length], [60, 1]);
+  assert.equal(later.closures[0].re, '2027-03-01', 'but a restaurant that has reopened is never shown as closed');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, '2026-12-20.json'), 'utf8')).final, undefined, 'the week after it is still open');
+});
+
 test('the leads list has the right restaurants and is safe to open', () => {
   const m = buildModel({ ...fixture(), today: TODAY });
   const rows = leadRows(m);
@@ -356,7 +397,7 @@ test('a refused message doesn’t hold up the others, and a busy Telegram is ask
 });
 
 test('the weekly report is announced once, also after an outage', async () => {
-  const week = { from: '2026-12-14', to: '2026-12-20', closures: 9, url: 'https://x/', told: '2026-12-13' };
+  const week = { from: '2026-12-14', to: '2026-12-20', closures: 9, soFar: true, url: 'https://x/', told: '2026-12-13' };
   const env = { ...ALL_ON, TELEGRAM_OWNER_CHAT: '' }, record = {};
   await run(pretend(() => new Error('down')), { week, env, record });
   assert.equal(record.week, '2026-12-13');
@@ -365,7 +406,7 @@ test('the weekly report is announced once, also after an outage', async () => {
   await run(up, { week: { ...week, told: week.to }, env, record });
   await run(up, { week: { ...week, told: week.to }, env, record });
   assert.equal(up.sent.length, 1);
-  assert.match(up.sent[0].body.text, /This week’s report is out/);
+  assert.match(up.sent[0].body.text, /This week’s report is out<\/b>\n9 restaurants ordered closed so far, Dec 14 to 20, 2026\./);
 });
 
 test('only closures nobody was told about are news', () => {

@@ -87,7 +87,7 @@ export async function after({ news, leadsFile, env, record = {}, save = () => {}
       save(record);
     }
     if (news.week && news.week.to > (record.week || '')) {
-      const text = `<b>This week’s report is out</b>\n${plural(news.week.closures, 'restaurant')} ordered closed, ${fmtSpan(news.week.from, news.week.to)}.\n<a href="${esc(news.week.url)}">Read it</a>`;
+      const text = `<b>This week’s report is out</b>\n${plural(news.week.closures, 'restaurant')} ordered closed${news.week.soFar ? ' so far' : ''}, ${fmtSpan(news.week.from, news.week.to)}.\n<a href="${esc(news.week.url)}">Read it</a>`;
       if (await attempt('the weekly report to the Telegram channel', () => tg.text(chat, text))) { record.week = news.week.to; save(record); }
     }
   }

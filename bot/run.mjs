@@ -69,7 +69,7 @@ async function main() {
     siteUrl, today, through: model.through, hidden: built.hidden, notes,
     closures: fresh.map((c) => ({ key: closureKey(c), name: c.p.name, addr: c.p.addr, boro: c.p.boro, d: c.d, re: c.re, found: [...new Set(c.codes.map((x) => model.codeInfo[x].s))].slice(0, 3), url: link(c.p) })),
     told, keepFrom: addDays(model.through, -90),
-    week: weeks[0] ? { to: weeks[0].to, from: weeks[0].from, closures: weeks[0].closures.length, url: `${siteUrl}weekly/${weeks[0].to}/`, told: before ? before.week : weeks[0].to } : null,
+    week: weeks[0] ? { to: weeks[0].to, from: weeks[0].from, closures: weeks[0].closures.length, soFar: weeks[0].soFar, url: `${siteUrl}weekly/${weeks[0].to}/`, told: before ? before.week : weeks[0].to } : null,
     leads: { from: leadDays[0] || '', to: leadDays.at(-1) || '', count: lead.length, listed: onRecord(model) },
     changed: before ? model.places.filter((p) => p.indexed && p.lastDay >= before.through).map(link).slice(0, 5000) : [],
   }));

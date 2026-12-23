@@ -9,7 +9,8 @@ import { buildModel } from './model.mjs';
 import { check, BadData } from './checks.mjs';
 import { audit } from './audit.mjs';
 import { updateWeekly } from './weekly.mjs';
-import { leadsCsv, leadRows } from './leads.mjs';
+import { leadsCsv, leadRows, onRecord } from './leads.mjs';
+import { readSent, untold, closureKey } from './sent.mjs';
 import { build } from '../site/build.mjs';
 import { num, plural, addDays } from '../site/shared/format.mjs';
 import settings from '../settings.mjs';
@@ -54,26 +55,28 @@ async function main() {
   const weeks = updateWeekly(model, path.join(root, 'data/weekly'), { log: say });
   const built = build({ model, weeks, settings, siteUrl, outDir, zipNames, repo: env.GITHUB_REPOSITORY || '', log: say });
 
-  // What is new since the version that is online now. Sent out after the new one is live.
-  const key = (c) => `${c.p.id}-${c.d}`;
-  const seen = await published('data/closures.json', 'no closures were marked as new today');
-  fs.writeFileSync(path.join(outDir, 'data/closures.json'), JSON.stringify(model.closures.map(key)));
+  // What to send on Telegram once the new version is live: every closure followers haven't been told about. The record
+  // of that starts when Telegram is switched on. Until then, what the site that is online shows counts as told.
+  const sent = readSent(root, warn);
+  const told = sent.closures ?? await published('data/closures.json', 'no closures were marked as new today') ?? model.closures.map(closureKey);
+  fs.writeFileSync(path.join(outDir, 'data/closures.json'), JSON.stringify(model.closures.map(closureKey)));
   const link = (p) => `${siteUrl}${p.page ? `r/${p.slug}-${p.id}/` : `r/?id=${p.id}`}`;
-  const fresh = seen ? model.closures.filter((c) => !seen.includes(key(c)) && c.d >= addDays(model.through, -30)) : [];
-  const lead = leadRows(model);
+  const fresh = untold(model.closures, told, addDays(model.through, -30));
+  const lead = leadRows(model, sent.leads?.listed), leadDays = lead.flatMap((x) => [x.first, x.d]).sort();
   fs.mkdirSync(workDir, { recursive: true });
   fs.writeFileSync(path.join(workDir, 'pest-leads.csv'), leadsCsv(lead, link));
   fs.writeFileSync(path.join(workDir, 'news.json'), JSON.stringify({
     siteUrl, today, through: model.through, hidden: built.hidden, notes,
-    closures: fresh.map((c) => ({ name: c.p.name, addr: c.p.addr, boro: c.p.boro, d: c.d, found: [...new Set(c.codes.map((x) => model.codeInfo[x].s))].slice(0, 3), url: link(c.p) })),
-    week: weeks[0] ? { to: weeks[0].to, from: weeks[0].from, closures: weeks[0].closures.length, url: `${siteUrl}weekly/${weeks[0].to}/`, isNew: !!before && before.week !== weeks[0].to } : null,
-    leads: { from: addDays(model.through, -6), to: model.through, count: lead.length },
+    closures: fresh.map((c) => ({ key: closureKey(c), name: c.p.name, addr: c.p.addr, boro: c.p.boro, d: c.d, re: c.re, found: [...new Set(c.codes.map((x) => model.codeInfo[x].s))].slice(0, 3), url: link(c.p) })),
+    told, keepFrom: addDays(model.through, -90),
+    week: weeks[0] ? { to: weeks[0].to, from: weeks[0].from, closures: weeks[0].closures.length, url: `${siteUrl}weekly/${weeks[0].to}/`, told: before ? before.week : weeks[0].to } : null,
+    leads: { from: leadDays[0] || '', to: leadDays.at(-1) || '', count: lead.length, listed: onRecord(model) },
     changed: before ? model.places.filter((p) => p.indexed && p.lastDay >= before.through).map(link).slice(0, 5000) : [],
   }));
   const site = path.join(outDir, 'data/site.json');
   fs.writeFileSync(site, JSON.stringify({ ...JSON.parse(fs.readFileSync(site, 'utf8')), week: weeks[0]?.to || '' }));
 
-  say(`${plural(model.closures.filter((c) => c.d >= addDays(model.through, -6)).length, 'closure')} in the latest week, ${plural(fresh.length, 'new closure')} since the last update, ${plural(lead.length, 'pest lead')}.`);
+  say(`${plural(model.closures.filter((c) => c.d >= addDays(model.through, -6)).length, 'closure')} in the latest week, ${plural(fresh.length, 'new closure')} to announce, ${plural(lead.length, 'pest lead')}${sent.leads ? ' since the last list' : ' in the latest week'}.`);
   await audit({ out: outDir, base: built.base, model, token: env.SOCRATA_APP_TOKEN, online: !env.DATA_FILE, log: say, warn });
   if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `### Daily update\n\n${notes.map((n) => `- ${n}`).join('\n')}\n`);
 }

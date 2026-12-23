@@ -30,7 +30,7 @@ function zip(files) {
 const NEW = {
   'package.json': '{"version":"new"}', 'README.md': 'new', 'settings.mjs': 'blank settings', '.gitignore': 'dist/\n',
   'bot/run.mjs': 'new', 'site/build.mjs': 'new', 'site/new.css': 'new', 'tests/a.test.mjs': 'new',
-  'data/zip-names.json': 'new', 'data/weekly/2026-12-13.json': 'from the zip', '.github/workflows/daily.yml': 'new job',
+  'data/zip-names.json': 'new', 'data/weekly/2026-12-13.json': 'from the zip', 'data/sent/telegram.json': 'an old record', '.github/workflows/daily.yml': 'new job',
 };
 const within = (folder, files) => Object.fromEntries(Object.entries(files).map(([k, v]) => [`${folder}/${k}`, v]));
 
@@ -39,7 +39,7 @@ function install(...zips) {
   const put = (f, text) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), text); };
   for (const [f, text] of Object.entries({
     'package.json': '{"version":"old"}', 'settings.mjs': 'my email and prices', 'bot/run.mjs': 'old', 'bot/dropped.mjs': 'old', 'site/build.mjs': 'old',
-    'data/zip-names.json': 'old', 'data/weekly/2026-12-13.json': 'my report', '.github/workflows/daily.yml': 'my job',
+    'data/zip-names.json': 'old', 'data/weekly/2026-12-13.json': 'my report', 'data/sent/telegram.json': 'what was sent', '.github/workflows/daily.yml': 'my job',
   })) put(f, text);
   zips.forEach((z, i) => put(`upload ${i + 1}.zip`, z));
   const run = spawnSync('sh', [script], { cwd: dir, encoding: 'utf8' });
@@ -56,6 +56,7 @@ for (const [kind, files] of [['at the top', NEW], ['inside one folder', { ...wit
     // What belongs to the owner stays.
     assert.equal(r.read('settings.mjs'), 'my email and prices');
     assert.equal(r.read('data/weekly/2026-12-13.json'), 'my report');
+    assert.equal(r.read('data/sent/telegram.json'), 'what was sent');
     assert.equal(r.read('.github/workflows/daily.yml'), 'my job');
     assert.match(r.stdout, /::warning::This version also changes the daily job/);
     assert.equal(r.zipsLeft, 0);

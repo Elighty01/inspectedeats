@@ -136,6 +136,8 @@ td{font-variant-numeric:tabular-nums}
   .street li:hover .down .roll{transform:translateY(-16%)}
 }
 
+/* The dates under the title of a weekly report */
+.dates{display:block;margin-top:.5em;font-size:max(.46em,1.3rem);line-height:1.2;letter-spacing:0}
 /* Pictures beside the title: shops on a corner, or orders on the kitchen rail */
 .with-art{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 56px;align-items:center}
 .art{pointer-events:none}

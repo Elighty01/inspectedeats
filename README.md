@@ -12,7 +12,7 @@ Twice a day, the **Daily update** job (see the *Actions* tab):
 4. Rebuilds every page.
 5. Tests every link and compares 60 restaurant pages with the city's own record. If too many differ, it stops, as in step 2.
 6. Puts the new pages online.
-7. Writes a permanent weekly report every Thursday.
+7. Writes a report on last week every Thursday, and keeps it up to date for about a month while the city publishes the last inspections. Then it is saved for good.
 8. Sends alerts and the pest leads list, if you have switched them on. What Telegram doesn't take goes out at the next update.
 
 To run it right away: *Actions* > *Daily update* > *Run workflow*.

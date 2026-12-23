@@ -6,7 +6,7 @@ const require = createRequire(process.env.PLAYWRIGHT_FROM || import.meta.url);
 const { chromium } = require('playwright');
 
 const url = process.argv[2];
-const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const problems = [];
 let done = 0;
 async function step(name, job) {
@@ -15,6 +15,7 @@ async function step(name, job) {
 
 for (const [device, opts] of [['desktop', { viewport: { width: 1280, height: 900 } }], ['phone', { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true }]]) {
   const ctx = await browser.newContext({ ...opts, geolocation: { latitude: 40.7359, longitude: -73.9911 }, permissions: ['geolocation', 'clipboard-read', 'clipboard-write'] });
+  await ctx.addInitScript('globalThis.drawAnyway = true'); // this browser has no graphics card, but it can pretend
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
@@ -92,6 +93,7 @@ for (const [device, opts] of [['desktop', { viewport: { width: 1280, height: 900
     await page.waitForSelector('.place-top h1');
     assert.equal(await page.textContent('.place-top h1'), rec.n);
     assert.equal(await page.textContent('.points b'), String(rec.k[2]));
+    assert.equal(await page.$$eval('.place-top .pin', (l) => l.length), await page.$$eval('.vio li', (l) => l.length));
     await fits('record');
   });
   await step(`${device}: unknown records and pages explain themselves`, async () => {
@@ -100,29 +102,77 @@ for (const [device, opts] of [['desktop', { viewport: { width: 1280, height: 900
     await go('r/nothing-here/');
     assert.match(await page.textContent('h1'), /isn’t here/);
   });
-  await step(`${device}: the doors open by themselves, and close and open when pressed`, async () => {
+  const shown = (sel) => page.$eval(sel, (e) => Number(getComputedStyle(e).opacity) > 0.9 && e.getBoundingClientRect().width > 8);
+  const press = async (sel) => { const e = await page.$(sel); await e.scrollIntoViewIfNeeded(); await (opts.hasTouch ? e.tap() : e.click()); };
+  await step(`${device}: the front rolls up by itself, and you can step inside, walk round and leave`, async () => {
     await go('');
-    const door = () => page.$eval('.home-top .shop', (s) => Number(getComputedStyle(s).getPropertyValue('--door')));
-    await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.home-top .shop')).getPropertyValue('--door')) > 0.97);
-    const stage = await page.$('.home-top .stage');
-    await stage.scrollIntoViewIfNeeded();
-    const press = async () => { const b = await stage.boundingBox(); await (opts.hasTouch ? page.touchscreen.tap(b.x + b.width * 0.62, b.y + b.height * 0.6) : page.mouse.click(b.x + b.width * 0.62, b.y + b.height * 0.6)); await page.waitForTimeout(1200); };
-    await press();
-    assert.ok(await door() < 0.03, 'the doors did not close');
-    await press();
-    assert.ok(await door() > 0.97, 'the doors did not open again');
+    await page.waitForSelector('.home-top .shop.real.open', { timeout: 20000 });
+    await page.waitForFunction(() => document.querySelector('.home-top .pin:last-child').getBoundingClientRect().width > 15);
+    await press('.home-top .enter');
+    await page.waitForSelector('.home-top .shop.in');
+    assert.match(await page.textContent('.home-top .there p'), /things? found/);
+    await press('.home-top .next');
+    assert.equal(await page.$eval('.home-top .pin.now', (p) => p.getAttribute('aria-label')), await page.textContent('.home-top .there b'));
+    assert.match(await page.textContent('.home-top .there span'), /^At [\d,]+ of these [\d,]+ restaurants$/);
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.$eval('.home-top .pins', (l) => [...l.children].findIndex((p) => p.classList.contains('now'))), 1);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.$('.home-top .shop.in'), null);
+    assert.equal(await page.evaluate(() => document.activeElement.className), 'btn plain enter', 'the keyboard is back where it started');
+  });
+  await step(`${device}: dragging turns the shop, and presses nothing by accident`, async () => {
+    await go('');
+    await page.waitForSelector('.home-top .shop.real.open', { timeout: 20000 });
+    await page.$eval('.home-top .stage', (s) => s.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(2500);
+    const at = () => page.$eval('.home-top .pin', (p) => p.getBoundingClientRect().left);
+    const [before, pin] = [await at(), await (await page.$('.home-top .pin')).boundingBox()], x = pin.x + pin.width / 2, y = pin.y + pin.height / 2;
+    if (opts.hasTouch) {
+      const cdp = await ctx.newCDPSession(page), send = (type, dx) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + dx, y }] });
+      await send('touchStart', 0); for (let i = 1; i <= 6; i++) await send('touchMove', i * -12); await send('touchEnd');
+    } else { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 80, y, { steps: 6 }); await page.mouse.up(); }
+    await page.waitForTimeout(700);
+    assert.ok(Math.abs(await at() - before) > 6 || !await shown('.home-top .pin'), 'the shop did not turn');
+    assert.equal(await page.$('.home-top .shop.in'), null, 'a drag is not a press');
+    assert.equal(page.url(), url);
+  });
+  await step(`${device}: the shop becomes the restaurant you are searching for`, async () => {
+    await go('');
+    await page.waitForSelector('.home-top .shop.real.open', { timeout: 20000 });
+    await page.fill('.find input', first.name.slice(0, 5));
+    await page.waitForSelector('.find .sug:not([hidden]) li .tile');
+    const tile = await page.$eval('.find .sug li .tile', (t) => t.className.slice(-1));
+    await page.waitForFunction((g) => document.querySelector('.home-top .shop').dataset.g === g, tile);
+    await page.press('.find input', 'Escape');
+    await page.waitForFunction(() => document.querySelector('.home-top .shop').dataset.g === 'A');
+  });
+  await step(`${device}: the kitchen follows as you read what was found`, async () => {
+    const many = await page.evaluate(async (u) => { for (let s = 0; s < 80; s++) { const d = await (await fetch(`${u}data/r/${s}.json`)).json(); const r = Object.values(d).find((x) => x.pg && x.k && x.w[0] !== 'X' && x.h.find((h) => h[0] === x.k[0])?.[5].length > 4); if (r) return `r/${r.u}-${r.i}/`; } return null; }, url);
+    if (!many) return;
+    await go(many);
+    await page.waitForSelector('.place-top .shop.real.open', { timeout: 20000 });
+    const n = await page.$$eval('.vio li', (l) => l.length);
+    assert.equal(await page.$$eval('.place-top .pin', (l) => l.length), n, 'one pin for every violation');
+    await page.$eval('.vio li:nth-child(3)', (li) => scrollTo({ top: li.getBoundingClientRect().top + scrollY - (innerWidth > 900 ? innerHeight * 0.36 : 250), behavior: 'instant' }));
+    await page.waitForFunction(() => document.querySelector('.vio li:nth-child(3)').classList.contains('now') && document.querySelector('.place-top .pin:nth-child(3)').classList.contains('now'));
+    const seen = await page.evaluate(() => { const s = document.querySelector('.place-top .stage').getBoundingClientRect(), li = document.querySelector('.vio li:nth-child(3)').getBoundingClientRect(); return { stage: Math.min(s.bottom, innerHeight) - Math.max(0, s.top), clear: innerWidth > 900 || li.top > s.bottom }; });
+    assert.ok(seen.stage > 150 && seen.clear, 'the shop stays in view and does not cover the words');
+    await press('.place-top .next');
+    await page.waitForFunction(() => document.querySelector('.vio li:nth-child(4)').classList.contains('now'));
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await fits('a restaurant with a walk');
   });
   await step(`${device}: the card in the explainer follows the city's rules`, async () => {
     await go('');
     const set = async (visit, points) => {
       await page.check(`.try input[value=${visit}]`, { force: true });
-      await page.$eval('.try input[type=range]', (i, n) => { i.value = n; i.dispatchEvent(new Event('input', { bubbles: true })); }, points);
-      const turned = await page.$eval('.try .wincard', (w) => ((parseInt(w.style.getPropertyValue('--flip'), 10) || 0) / 180) % 2);
-      return page.$$eval('.try .wincard .letter', (l, i) => l[i].textContent, turned);
+      await page.$$eval('.try .pin', (pins, left) => { for (const p of pins) { const n = Number(p.dataset.p), want = n <= left; if (want) left -= n; if ((p.getAttribute('aria-pressed') === 'true') !== want) p.click(); } }, points);
+      assert.equal(await page.textContent('.try .flag'), `${points} points`);
+      return page.$eval('.try .shop', (s) => s.dataset.g);
     };
     // A first visit never changes the card. A return visit sets it.
-    for (const [visit, points, card] of [['first', 33, 'A'], ['first', 20, 'A'], ['return', 20, 'B'], ['return', 40, 'C'], ['first', 60, 'A'], ['return', 13, 'A'], ['return', 28, 'C'], ['return', 27, 'B']]) assert.equal(await set(visit, points), card, `${visit} visit, ${points} points`);
-    assert.match(await page.textContent('.try .says'), /27 points on a return visit is a B/);
+    for (const [visit, points, card] of [['first', 33, 'A'], ['first', 21, 'A'], ['return', 21, 'B'], ['return', 33, 'C'], ['first', 28, 'A'], ['return', 12, 'A'], ['return', 28, 'C'], ['return', 26, 'B'], ['return', 14, 'B']]) assert.equal(await set(visit, points), card, `${visit} visit, ${points} points`);
+    assert.match(await page.textContent('.try .says'), /14 points on a return visit is a B/);
   });
   await step(`${device}: a column in the history opens its visit`, async () => {
     const many = await page.evaluate(async (u) => { for (let s = 0; s < 60; s++) { const d = await (await fetch(`${u}data/r/${s}.json`)).json(); const r = Object.values(d).find((x) => x.pg && x.h.filter((h) => h[2] != null && /^[CPX][IR]/.test(h[1])).length > 3); if (r) return `r/${r.u}-${r.i}/`; } return null; }, url);
@@ -160,13 +210,33 @@ await step('without JavaScript the records are still readable', async () => {
   await plain.goto(`${url}closures/`);
   await plain.click('.rows .who a');
   assert.ok(await plain.$('.verdict') && await plain.$('.vio, .visits'));
-  assert.ok(await plain.$eval('.shop .ticket', (t) => t.getBoundingClientRect().height > 40), 'the doors stand open without scripts');
+  assert.equal(await plain.$eval('.shop .pin', (p) => getComputedStyle(p).opacity), '1', 'the pins stand in the still picture');
+  assert.equal(await plain.$eval('.shop .pin', (p) => p.getAttribute('href')), '#f1');
+});
+await step('without 3D graphics the still picture does the same job', async () => {
+  const flat = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  await flat.addInitScript(() => { const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t.startsWith('webgl') ? null : f.call(this, t, ...a); }; });
+  await flat.goto(url);
+  await flat.waitForSelector('.home-top .shop.plain.open');
+  await flat.waitForTimeout(1500);
+  await flat.click('.home-top .enter');
+  await flat.click('.home-top .next');
+  await flat.waitForTimeout(1500);
+  assert.ok(await flat.$eval('.home-top .flat', (f) => f.getBoundingClientRect().width / f.offsetWidth) > 2, 'it comes closer');
+  const [pin, stage] = await flat.evaluate(() => ['.home-top .pin.now', '.home-top .stage'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
+  assert.ok(Math.hypot(pin[0] - stage[0], pin[1] - stage[1]) < 60, 'and the pin is in the middle');
 });
 await step('with less motion asked for, nothing moves and everything shows', async () => {
   const calm = await (await browser.newContext({ reducedMotion: 'reduce' })).newPage();
+  await calm.addInitScript('globalThis.drawAnyway = true');
   await calm.goto(url);
+  await calm.waitForSelector('.home-top .shop.real.open', { timeout: 20000 });
+  await calm.waitForTimeout(300);
   assert.equal(await calm.evaluate(() => document.getAnimations().length), 0);
-  assert.equal(await calm.$eval('.home-top .shop', (s) => Number(getComputedStyle(s).getPropertyValue('--door'))), 1);
+  const at = () => calm.$eval('.home-top .pin', (p) => p.style.transform), first = await at();
+  assert.match(first, /scale\(1\)/);
+  await calm.waitForTimeout(600);
+  assert.equal(await at(), first);
 });
 await browser.close();
 console.log(`${done} passed, ${problems.length} failed`);

@@ -78,7 +78,7 @@ export function fromPage(html) {
     card: one(/<span class="letter[^"]*">([^<]+)</),
     points: points === '' ? null : Number(points),
     day: when ? `${when[3]}-${String(MONTHS.indexOf(when[1]) + 1).padStart(2, '0')}-${when[2].padStart(2, '0')}` : '',
-    violations: (html.match(/<li class="(?:crit)?"><svg/g) || []).length,
+    violations: (html.match(/<li class="(?:crit)?" id="f\d+">/g) || []).length,
     visits: (html.match(/class="visit"/g) || []).length,
   };
 }

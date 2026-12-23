@@ -8,6 +8,7 @@ import { placeView, placeMeta, fieldOf } from './shared/place.mjs';
 import { makeKit } from './layout.mjs';
 import { compact, line } from '../bot/compact.mjs';
 import { csv } from '../bot/csv.mjs';
+import { stillCss } from './still.mjs';
 import * as lists from './pages/lists.mjs';
 import * as areas from './pages/areas.mjs';
 import * as info from './pages/info.mjs';
@@ -31,14 +32,15 @@ export function build({ model, weeks, settings, siteUrl, outDir, zipNames, repo 
   };
 
   // ---- Styles, scripts, pictures -----------------------------------------
-  const css = fs.readdirSync(path.join(HERE, 'styles')).sort().map((f) => fs.readFileSync(path.join(HERE, 'styles', f), 'utf8')).join('\n');
+  const hash = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
+  const css = (fs.readdirSync(path.join(HERE, 'styles')).sort().map((f) => fs.readFileSync(path.join(HERE, 'styles', f), 'utf8')).join('\n') + stillCss())
+    .replace(/url\((3d\/[\w.-]+)\)/g, (_, f) => `url(${f}?${hash(fs.readFileSync(path.join(HERE, 'static', f)))})`); // a new picture gets a new address
   const scripts = {};
   for (const dir of ['client', 'shared']) {
     for (const f of fs.readdirSync(path.join(HERE, dir))) {
       scripts[`${dir}/${f.replace(/\.mjs$/, '.js')}`] = fs.readFileSync(path.join(HERE, dir, f), 'utf8').replace(/(from\s+'[^']+)\.mjs'/g, "$1.js'");
     }
   }
-  const hash = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
   const jsHash = hash(Object.values(scripts).join('\n'));
   const assets = { css: `style-${hash(css)}.css`, app: `js-${jsHash}/client/app.js`, version: `${jsHash}-${model.today.replace(/-/g, '')}` };
   for (const f of fs.readdirSync(path.join(HERE, 'client'))) assets[f.replace(/\.js$/, '')] ??= `js-${jsHash}/client/${f}`;

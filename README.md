@@ -77,5 +77,6 @@ npm run preview                            # opens dist/ at http://localhost:808
 | `data/weekly/` | Permanent weekly records, written by the bot |
 | `data/sent/` | What has been sent on Telegram, written by the bot once it is switched on |
 | `tests/` | Automated tests with made-up restaurants |
+| `tools/` | Makes the pictures and the light of the 3D shop. Only needed when its look changes |
 
 Records: [DOHMH New York City Restaurant Inspection Results](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j), NYC Open Data. This project is not connected to the City of New York. Fonts: Archivo and Source Sans 3, both under the SIL Open Font License.

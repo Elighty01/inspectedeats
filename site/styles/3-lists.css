@@ -88,65 +88,31 @@ td{font-variant-numeric:tabular-nums}
 .new{background:var(--taxi);color:var(--ink);font-weight:700;font-size:.88rem;padding:2px 9px;border-radius:6px;margin-left:8px;white-space:nowrap}
 .x{border:0;background:none;color:var(--soft);font:inherit;font-size:.95rem;text-decoration:underline;padding:8px 0;cursor:pointer}
 
-/* The street: one small shop per closure, on one long sidewalk.
-   Shutter down means still closed, shutter up means it was allowed to reopen. */
-.street{list-style:none;margin:0 calc(50% - 50vw) 1.4rem;padding:26px max(24px,calc(50vw - 586px)) 4px;display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;overscroll-behavior-x:contain}
-.street li{flex:0 0 236px;scroll-snap-align:center;position:relative;padding-right:20px}
-.street li::before{content:"";position:absolute;left:0;right:0;top:203px;height:30px;background:linear-gradient(#dfe6e2 0 19px,#a9b8b0 0 21px,#8fa098);z-index:0}
-.street li:first-child::before{border-radius:6px 0 0 6px}.street li:last-child::before{border-radius:0 6px 6px 0}
-.lot{position:relative;height:222px;perspective:900px;z-index:1}
-.lot3,.lot3 *{position:absolute;box-sizing:border-box}
-.lot3{left:14px;top:12px;width:176px;height:200px;transform-style:preserve-3d;transform:rotateX(-5deg) rotateY(-14deg);--p:#0f6b52;--q:#07382c;--w1:#fffaf0;--w2:#d8323c}
-.street li:nth-child(4n+2) .lot3{--p:#2f6f9f;--q:#173f5e;--w2:#ffc72e}
-.street li:nth-child(4n+3) .lot3{--p:#8a2f3b;--q:#55161f;--w2:#0f6b52}
-.street li:nth-child(4n+4) .lot3{--p:#c98a17;--q:#84570a;--w2:#2f6f9f}
-.lot3 i{display:block}
-.l-wall{left:100%;top:0;width:64px;height:100%;transform-origin:0 0;transform:rotateY(90deg);background:repeating-linear-gradient(transparent 0 5px,rgba(0,0,0,.16) 5px 6px),#7b3423}
-.l-roof{left:0;bottom:100%;width:100%;height:64px;transform-origin:0 100%;transform:rotateX(90deg);background:#93a39b}
-.l-face{inset:0;background:linear-gradient(rgba(255,255,255,.2),transparent 5px),linear-gradient(100deg,rgba(255,255,255,.1),rgba(0,0,0,.1)),var(--p)}
-.l-name{left:8px;right:8px;top:8px;height:42px;display:grid;place-items:center;text-align:center;padding:0 6px;background:var(--q);border-radius:3px;color:#fff6da;font:800 .84rem/1.08 var(--sign);font-stretch:108%;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,246,218,.35)}
-.l-name.s{font-size:.7rem}
-.l-open{left:14px;right:14px;top:70px;bottom:0;overflow:hidden;background:
-    linear-gradient(90deg,transparent 48.5%,var(--q) 0 51.5%,transparent 0) 100% 0/54% 100% no-repeat,
-    linear-gradient(transparent 76%,var(--p) 0),radial-gradient(circle at 26% 22%,#fff9dc,#ffdf86 26%,#d9984a 74%);box-shadow:inset 0 6px 12px rgba(0,0,0,.35)}
-.down .l-open{background:#13211c}
-.roll{left:0;right:0;top:0;height:100%;background:linear-gradient(90deg,rgba(0,0,0,.14),transparent 12% 88%,rgba(0,0,0,.18)),repeating-linear-gradient(#e9eeeb 0 2px,#b9c5bf 6px,#93a39b 8px 9px);box-shadow:0 3px 6px rgba(0,0,0,.5);border-bottom:4px solid #6d7d75}
-.up .roll{transform:translateY(-90%)}
-.roll b{left:50%;top:42%;transform:translate(-50%,-50%) rotate(-4deg);background:var(--red);color:#fff;font:800 1rem/1 var(--sign);font-stretch:110%;padding:9px 13px;border-radius:3px;box-shadow:0 2px 5px rgba(0,0,0,.4)}
-.l-awn{left:4px;right:4px;top:54px;height:30px;transform-origin:0 0;transform:translateZ(1px) rotateX(56deg);transform-style:preserve-3d;--stripe:repeating-linear-gradient(90deg,var(--w1) 0 10%,var(--w2) 0 20%)}
-.l-awn b{inset:0;background:var(--stripe);box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
-.l-awn i{left:0;right:0;top:100%;height:10px;transform-origin:0 0;transform:rotateX(-56deg);background:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.04)),var(--stripe);-webkit-mask:linear-gradient(#000 0 0) 0 0/100% 40% no-repeat,radial-gradient(ellipse 50% 60% at 50% 40%,#000 97%,transparent) 0 0/10% 100%;mask:linear-gradient(#000 0 0) 0 0/100% 40% no-repeat,radial-gradient(ellipse 50% 60% at 50% 40%,#000 97%,transparent) 0 0/10% 100%}
-.street .info{padding:22px 8px 0 10px;line-height:1.38}
+/* The street: one small shop per closure. Shutter down means still closed, shutter up means it was allowed to reopen.
+   The pictures are taken by tools/shop3d.mjs, the name on the sign is text. */
+.street{list-style:none;margin:0 calc(50% - 50vw) 1.4rem;padding:12px max(24px,calc(50vw - 586px)) 4px;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;overscroll-behavior-x:contain;content-visibility:auto;contain-intrinsic-size:auto 400px}
+.street li{flex:0 0 274px;scroll-snap-align:center;position:relative}
+.lot{position:relative;container-type:inline-size;aspect-ratio:1.24}
+.lot .still{background-image:url(3d/lot-1-open.webp)}.lot.down .still{background-image:url(3d/lot-1-shut.webp)}
+:is(.street li:nth-child(4n+2) .lot,.corner .lot:nth-child(2)) .still{background-image:url(3d/lot-2-open.webp)}:is(.street li:nth-child(4n+2) .lot,.corner .lot:nth-child(2)).down .still{background-image:url(3d/lot-2-shut.webp)}
+:is(.street li:nth-child(4n+3) .lot,.corner .lot:nth-child(3)) .still{background-image:url(3d/lot-3-open.webp)}:is(.street li:nth-child(4n+3) .lot,.corner .lot:nth-child(3)).down .still{background-image:url(3d/lot-3-shut.webp)}
+.street li:nth-child(4n+4) .lot .still{background-image:url(3d/lot-4-open.webp)}.street li:nth-child(4n+4) .lot.down .still{background-image:url(3d/lot-4-shut.webp)}
+.street .info{padding:6px 22px 0 24px;line-height:1.38}
 .street .info a{font-weight:700;font-size:1.08rem;color:var(--ink)}
-.street .info a::after{content:"";position:absolute;inset:0 20px 0 0;z-index:2;border-radius:12px}
+.street .info a::after{content:"";position:absolute;inset:0;z-index:2;border-radius:12px}
 .street .info p{margin:3px 0 0;font-size:.98rem}
 .street .state{font-weight:700}
 .street .is-shut .state{color:var(--red)}.street .is-open .state{color:var(--paint)}
-@media (prefers-reduced-motion:no-preference){
-  .roll{transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
-  .lot{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
-  /* As the street scrolls by, each shop turns to face you */
-  @supports (animation-timeline:view(inline)){
-    .lot3{animation:pass linear both;animation-timeline:view(inline)}
-    @keyframes pass{from{transform:rotateX(-5deg) rotateY(-34deg)}to{transform:rotateX(-5deg) rotateY(20deg)}}
-  }
-}
-@media (hover:hover){
-  .street li:hover .lot{transform:translateY(-6px)}
-  .street li:hover .down .roll{transform:translateY(-16%)}
-}
+@media (prefers-reduced-motion:no-preference){.lot{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}}
+@media (hover:hover){.street li:hover .lot{transform:translateY(-7px) scale(1.03)}}
 
 /* The dates under the title of a weekly report */
 .dates{display:block;margin-top:.5em;font-size:max(.46em,1.3rem);line-height:1.2;letter-spacing:0}
 /* Pictures beside the title: shops on a corner, or orders on the kitchen rail */
 .with-art{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 56px;align-items:center}
 .art{pointer-events:none}
-.corner{position:relative;display:flex;padding:0 26px 16px 0;margin:-8px 0 2px}
-.corner::before{content:"";position:absolute;left:-10px;right:0;bottom:0;height:34px;border-radius:5px;background:linear-gradient(#dfe6e2 0 20px,#a9b8b0 0 22px,#8fa098);box-shadow:0 14px 18px -8px rgba(12,47,38,.35)}
-.corner .lot{width:206px;animation:none}
-.corner .lot3{animation:none;transform:rotateX(-5deg) rotateY(-20deg)}
-.corner .lot:nth-child(2) .lot3{--p:#2f6f9f;--q:#173f5e;--w2:#ffc72e;transform:rotateX(-5deg) rotateY(-14deg)}
-.corner .lot:nth-child(3) .lot3{--p:#8a2f3b;--q:#55161f;--w2:#0f6b52;transform:rotateX(-5deg) rotateY(-8deg)}
+.corner{display:flex;margin:-20px -12px -14px 0}
+.corner .lot{width:216px;margin-left:-20px}
 .orders{position:relative;display:flex;gap:16px;padding:13px 22px 0;perspective:800px}
 .orders::before{content:"";position:absolute;z-index:1;left:0;right:0;top:4px;height:15px;border-radius:9px;background:linear-gradient(#fbfdfc,#a9b8b0 52%,#5d6c66);box-shadow:0 5px 7px rgba(12,47,38,.3)}
 .order{min-width:158px;max-width:196px;min-height:158px;padding:26px 16px 24px;background:linear-gradient(rgba(90,80,40,.18),transparent 20px),var(--paper);transform-origin:50% 0;transform:rotateX(-9deg) rotateZ(-1.6deg);--z:12px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--z) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--z) 100%;line-height:1.25}
@@ -155,7 +121,8 @@ td{font-variant-numeric:tabular-nums}
 .order.r-A b{color:#0b6b51}.order.r-B b{color:#a86400}.order.r-C b{color:#c23a16}
 @media (prefers-reduced-motion:no-preference){.order{animation:hung 1.5s cubic-bezier(.3,.6,.3,1) .15s backwards}.order:nth-child(2){animation-delay:.28s}.order:nth-child(3){animation-delay:.4s}}
 @keyframes hung{from{transform:rotateX(-70deg);opacity:0}30%{opacity:1;transform:rotateX(16deg)}55%{transform:rotateX(-20deg)}78%{transform:rotateX(-4deg)}}
-@media (max-width:1080px){.corner .lot:nth-child(3),.order:nth-child(3){display:none}}
+@media (max-width:1240px){.corner .lot:nth-child(3){display:none}}
+@media (max-width:1080px){.order:nth-child(3){display:none}}
 
 @media (max-width:900px){
   .with-art{grid-template-columns:minmax(0,1fr)}

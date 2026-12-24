@@ -11,6 +11,7 @@
 
 import { esc, time, fmtDate, range, pts, plural, list, lower, phone, placeUrl, BOROUGHS, toDay, isOld } from './format.mjs';
 import { storefront, stairs } from './shop.mjs';
+import { spotOf } from './spots.mjs';
 
 export const WINDOW = {
   A: 'Grade A', B: 'Grade B', C: 'Grade C',
@@ -94,7 +95,7 @@ function why(p, today) {
 }
 
 const icon = (base, name) => `<svg class="icon" aria-hidden="true"><use href="${base}img/icons.svg#${name}"/></svg>`;
-const violation = (c, info, base) => `<li class="${info.crit ? 'crit' : ''}">${icon(base, `k-${info.k || 'paper'}`)}<h3>${esc(info.t)}</h3><p>${esc(info.x)}</p><p class="small">${info.crit ? '<b>Critical violation.</b> ' : ''}City code ${c === info.c ? `<a href="${base}violations/#c${esc(c)}">${esc(c)}</a>` : esc(info.c)}</p></li>`;
+const violation = (c, info, base, i) => `<li class="${info.crit ? 'crit' : ''}" id="f${i + 1}">${icon(base, `k-${info.k || 'paper'}`)}<h3>${esc(info.t)}</h3><p>${esc(info.x)}</p><p class="small">${info.crit ? '<b>Critical violation.</b> ' : ''}City code ${c === info.c ? `<a href="${base}violations/#c${esc(c)}">${esc(c)}</a>` : esc(info.c)}</p></li>`;
 
 /** The points over the years, as columns. Each one leads to that visit in the list below. */
 function history(p) {
@@ -152,6 +153,13 @@ export function placeView(p, { base, codes, today, through, report }) {
   const ordered = [...crit, ...rest];
   const area = p.zn || '';
 
+  const shutThen = kv && (kv[4] === 'X' || kv[4] === 'Y');
+  const later = k ? p.h.filter((h) => h[0] > k[0] && (h[4] === 'O' || h[4] === 'Y')) : [];
+  const found = k ? `<section class="found"><h2>What the inspector found on ${fmtDate(k[0])}</h2>
+<p>${vs.length ? `${plural(vs.length, 'violation')}, ${crit.length ? `${crit.length === vs.length ? 'all' : crit.length} critical` : 'none critical'}, for a total of ${pts(k[2])}.` : k[2] ? 'The city’s record gives the points, but not what they were for.' : 'No violations were recorded.'}${shutThen ? ' The restaurant was ordered closed that day.' : ''}${later.length && later[0][4] === 'O' ? ` It was allowed to reopen on ${fmtDate(later[0][0])}.` : ''}</p>
+${ordered.length ? `<ul class="vio">${ordered.map((c, i) => violation(c, info(c), base, i)).join('')}</ul>` : ''}
+<p class="small">The kitchen in the picture is a drawing, the same for every restaurant. Only the pins, the card and the points are from this record.</p></section>` : '';
+
   const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${base}">Home</a> <a href="${base}${boro.slug}/">${boro.name}</a>${p.zp ? ` <a href="${base}zip/${p.z}/">${esc(area || 'ZIP')} ${p.z}</a>` : ''}</nav>`;
   const g = w[0];
   const card = 'ABC'.includes(g) ? `Grade ${g}` : g === 'X' ? 'Ordered closed' : WINDOW[g];
@@ -160,16 +168,10 @@ export function placeView(p, { base, codes, today, through, report }) {
 ${heading(p.n)}
 <p class="where">${p.a ? `${esc(p.a)}, ` : ''}${boro.name}${p.z ? ` ${p.z}` : ''}${p.c ? `<br>${esc(p.c)}` : ''}</p>
 <p class="verdict">${verdict(p, today)}</p>
-</div><div class="scenebox">${storefront({ sign: p.n, g, points: k ? k[2] : null, r: k ? range(k[2]) : '', items: ordered.slice(0, 3).map((c) => info(c).s), more: Math.max(0, ordered.length - 3), none: k?.[2] ? 'The city lists no details' : undefined })}
-<div class="facts2"><div><strong>In the window</strong><p>${card}${w[1] ? `${g === 'X' ? '' : ' since'} ${fmtDate(w[1], true)}` : ''}</p></div><div><strong>In the kitchen</strong><p>${k ? `${pts(k[2])}, inspected ${fmtDate(k[0], true)}` : 'Waiting for a first full inspection'}</p></div></div></div><div class="more-say"><p class="why">${explain(p, today)}</p>
+</div><div class="scenebox">${storefront({ base, sign: p.n, g, points: k ? k[2] : null, r: k ? range(k[2]) : '', pins: ordered.map((c, i) => ({ spot: spotOf(info(c)), t: info(c).t, k: info(c).k || 'paper', crit: info(c).crit, href: `#f${i + 1}` })), none: !k ? 'No full inspection on record yet' : k[2] ? 'The city’s record lists no details' : '' })}</div><div class="more-say"><div class="facts2"><div><strong>In the window</strong><p>${card}${w[1] ? `${g === 'X' ? '' : ' since'} ${fmtDate(w[1], true)}` : ''}</p></div><div><strong>In the kitchen</strong><p>${k ? `${pts(k[2])}, inspected ${fmtDate(k[0], true)}` : 'Waiting for a first full inspection'}</p></div></div>
+<p class="why">${explain(p, today)}</p>
 <p class="acts"><button type="button" class="btn" data-watch="${p.i}" data-d="${p.h[0]?.[0] || ''}" data-name="${esc(p.n)}">${icon(base, 'saved')}<span>Add to watchlist</span></button> <button type="button" class="btn plain" data-share>${icon(base, 'share')}<span>Share</span></button></p>
-</div></div>`;
-
-  const shutThen = kv && (kv[4] === 'X' || kv[4] === 'Y');
-  const later = k ? p.h.filter((h) => h[0] > k[0] && (h[4] === 'O' || h[4] === 'Y')) : [];
-  const found = k ? `<section class="found"><h2>What the inspector found on ${fmtDate(k[0])}</h2>
-<p>${vs.length ? `${plural(vs.length, 'violation')}, ${crit.length ? `${crit.length === vs.length ? 'all' : crit.length} critical` : 'none critical'}, for a total of ${pts(k[2])}.` : k[2] ? 'The city’s record gives the points, but not what they were for.' : 'No violations were recorded.'}${shutThen ? ' The restaurant was ordered closed that day.' : ''}${later.length && later[0][4] === 'O' ? ` It was allowed to reopen on ${fmtDate(later[0][0])}.` : ''}</p>
-${ordered.length ? `<ul class="vio">${ordered.map((c) => violation(c, info(c), base)).join('')}</ul>` : ''}</section>` : '';
+</div>${found}</div>`;
 
   const repeats = p.r?.length ? `<section><h2>Problems that keep coming back</h2><ul class="reps">${p.r.map(([c, n, bits]) => `<li><span>${esc(info(c).t)}</span><span class="bits" aria-hidden="true">${[...bits].map((b) => `<i${b === '1' ? ' class="on"' : ''}></i>`).join('')}</span><span class="small">${n} of the last ${bits.length} visits</span></li>`).join('')}</ul></section>` : '';
 
@@ -184,7 +186,7 @@ ${p.ch ? `<dt>Chain</dt><dd><a href="${base}chain/${p.ch[1]}/">All ${esc(p.ch[0]
 <dt>City record</dt><dd><a href="https://data.cityofnewyork.us/resource/43nn-pn8j.json?camis=${p.i}" rel="noopener">Number ${p.i}</a></dd></dl></section>`;
 
   const main = `<div class="cols"><div>
-${meter(p, esc(area))}${found}<!--ad-->
+${meter(p, esc(area))}<!--ad-->
 <section><h2>Inspection history</h2>${history(p)}${visits(p, codes)}</section>
 </div><div class="side">${repeats}${near}${facts}
 <p class="small src">From New York City Health Department records with inspections through ${fmtDate(through, true)}. Conditions can change after a visit. ${report(p)}</p></div></div>`;

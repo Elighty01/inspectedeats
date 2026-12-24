@@ -51,6 +51,9 @@ export function makeKit(ctx) {
   function layout({ path, title, desc, body, hero = '', art = '', index = true, ld = [], script = '', og = 'home', plainTitle = false, search = true, extraHead = '', field = '' }) {
     const full = plainTitle ? title : `${title} | ${settings.name}`;
     const allow = index && !hidden;
+    // The picture of the shop is the largest thing on its page, so the browser should start on it at once.
+    const g = /<div class="shop g-(\w)/.exec(hero)?.[1], still = g && `3d/shop-${g === 'X' ? 'shut' : 'closed'}`;
+    const early = g ? `<link rel="preload" as="image" type="image/webp" href="${base}${assets.stills[`${still}.webp`]}" media="(max-width:640px),(max-resolution:1.29dppx)"><link rel="preload" as="image" type="image/webp" href="${base}${assets.stills[`${still}-2x.webp`]}" media="(min-width:641px) and (min-resolution:1.3dppx)">\n` : '';
     const blocks = [].concat(ld).map((o) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`).join('\n');
     return `<!doctype html>
 <html lang="en" data-base="${base}" data-v="${assets.version}">
@@ -69,7 +72,7 @@ ${allow ? '' : '<meta name="robots" content="noindex,follow">\n'}<meta name="the
 <link rel="manifest" href="${base}site.webmanifest"><link rel="alternate" type="application/rss+xml" title="Closures" href="${base}feeds/closures.xml">
 <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <link rel="preload" href="${base}fonts/source-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="${base}fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${base}${assets.css}">
+${early}<link rel="stylesheet" href="${base}${assets.css}">
 ${settings.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(settings.googleSiteVerification)}">\n` : ''}${extraHead}${blocks}
 ${adHead}${/^[a-z0-9-]+$/.test(settings.goatcounter) ? `<script data-goatcounter="https://${settings.goatcounter}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>` : ''}
 </head>

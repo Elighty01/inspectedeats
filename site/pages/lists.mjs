@@ -2,6 +2,7 @@
 import { esc, num, plural, fmtDate, fmtDay, fmtSpan, addDays, time, inBorough, BOROUGHS } from '../shared/format.mjs';
 import { tile, chip, KEY } from '../shared/place.mjs';
 import { storefront, lot } from '../shared/shop.mjs';
+import { spotOf } from '../shared/spots.mjs';
 import { explainer } from './explain.mjs';
 import { corner, orders } from './art.mjs';
 
@@ -19,12 +20,13 @@ const nearPerfect = (m) => m.places.filter((p) => p.k && p.k.s <= 2 && p.k.d >= 
 /** Restaurants with an A on the door after an inspection in the C range. */
 export const mismatches = (m) => m.stillA.filter((p) => p.win.g === 'A' && p.k.s >= 28);
 
-/** The idea behind the site in one picture, with what inspectors find most at those places on the ticket. */
-export function gapPicture(m, { sign = 'Your corner spot', cls = '', extra = '' } = {}) {
-  const n = new Map();
-  for (const p of mismatches(m)) for (const c of p.k.v) { const i = m.codeInfo[c]; if (i.k !== 'paper') n.set(i.s, (n.get(i.s) || 0) + 1); }
-  const often = [...n].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).slice(0, 3).map(([s]) => s);
-  return storefront({ sign, g: 'A', points: '28+', r: 'C', items: often, note: often.length ? 'C range. Often found:' : 'C range', cls, extra });
+/** The idea behind the site in one picture, with pins on what inspectors find most at those places. */
+export function gapPicture({ model: m, base }) {
+  const all = mismatches(m), n = new Map();
+  for (const p of all) for (const c of new Set(p.k.v)) if (m.codeInfo[c].k !== 'paper') n.set(c, (n.get(c) || 0) + 1);
+  const taken = new Set(), pins = [];
+  for (const [c, count] of [...n].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))) { const i = m.codeInfo[c], spot = spotOf(i); if (taken.has(spot)) continue; taken.add(spot); pins.push({ spot, t: i.t, k: i.k, crit: i.crit, href: `${base}violations/#c${i.c}`, x: `At ${num(count)} of these ${num(all.length)} restaurants` }); if (pins.length === 5) break; }
+  return storefront({ base, sign: 'Your corner spot', g: 'A', points: '28+', r: 'C', pins, none: 'No restaurant is in this group today.' });
 }
 
 /** The street: one small shop per closure, shutter down until the city lets it reopen. */
@@ -49,8 +51,7 @@ export function home(kit) {
 <form class="find" action="${base}search/" role="search"><input type="search" name="q" placeholder="Restaurant, area or ZIP" aria-label="Search by restaurant, neighborhood or ZIP" autocomplete="off" data-suggest><button class="btn">Search</button></form>
 <p class="after"><a href="${base}near-me/">${icon('pin')}Check places near me</a><a href="${base}closures/">${icon('shutter')}See who was closed</a></p>
 </div>
-<div class="scenebox">${gapPicture(m, { cls: 'mousy', extra: '<svg class="scurry" viewBox="0 0 48 26"><path d="M2 22C-1 12 8 13 11 17 13 8 24 4 32 7c1-6 9-6 9 0 0 1 0 2-1 3 4 2 7 5 8 8 0 3-3 4-6 4Z"/><circle cx="41" cy="14" r="1.300" fill="#fff"/></svg>' })}
-<p class="small hint" hidden>Press the doors, or drag to look around.</p>
+<div class="scenebox" data-live>${gapPicture(kit)}
 <p class="fact"><b>${num(ac.length)}</b> restaurants look like this today: an A on the door, and an inspection in the C range within the past year. <a href="${base}mismatched-grades/">See the list</a></p></div>
 </div>`;
 
@@ -140,7 +141,7 @@ export function mismatched(kit) {
   return [{
     path: 'mismatched-grades/', og: 'gap', title: 'NYC restaurants with an A in the window but a C-range inspection',
     desc: `${num(ac.length)} New York City restaurants still show an A even though their latest inspection scored 28 points or more. See the list and why it happens.`,
-    hero: `<div class="home-top inner"><div>${crumbs([])}<h1>An A in the window, a C in the kitchen</h1><p class="lead">${plural(ac.length, 'restaurant')} still show an A, though their latest inspection scored 28 points or more. That is the C range. Inspections over a year old are left out.</p></div><div class="scenebox">${gapPicture(m)}</div></div>`,
+    hero: `<div class="home-top inner"><div>${crumbs([])}<h1>An A in the window, a C in the kitchen</h1><p class="lead">${plural(ac.length, 'restaurant')} still show an A, though their latest inspection scored 28 points or more. That is the C range. Inspections over a year old are left out.</p></div><div class="scenebox">${gapPicture(kit)}</div></div>`,
     body: `<p>This is allowed. A first visit that scores 14 or more doesn’t change the card. The old grade stays up until the city comes back for a second, unannounced visit, and many kitchens clean up and keep their A. <a href="${base}how-grades-work/">How grades work</a></p>
 <p>Smaller gaps are common too: ${num(ab)} more restaurants show an A after a visit in the B range, and ${num(bc)} show a B after a visit in the C range.</p>
 ${boroughFilter(items.length)}${KEY}${rows(items.slice(0, 40), f)}${ad()}${items.length > 40 ? rows(items.slice(40, 400), f) : ''}${items.length > 400 ? `<p>Showing the latest 400 of ${num(items.length)}.</p>` : ''}`,

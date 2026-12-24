@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const url = process.argv[2];
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const problems = [];
-let done = 0;
+let done = 0, someone = '';
 async function step(name, job) {
   try { await job(); done++; console.log(`ok   ${name}`); } catch (e) { problems.push(name); console.log(`FAIL ${name}\n     ${e.message.split('\n').slice(0, 4).join('\n     ')}`); }
 }
@@ -24,7 +24,7 @@ for (const [device, opts] of [['desktop', { viewport: { width: 1280, height: 900
   const fits = async (p) => { const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(o <= 0, `${p} is ${o}px too wide`); };
 
   await go('');
-  const first = await page.$eval('.rows .who a', (a) => ({ href: a.href, name: a.textContent }));
+  const first = await page.$eval('.rows .who a', (a) => ({ href: a.href, name: a.textContent })); someone = first.name;
 
   await step(`${device}: suggestions appear while typing, and Enter opens one`, async () => {
     await page.fill('.find input', first.name.slice(0, 5));
@@ -235,6 +235,25 @@ await step('when the device takes the graphics away, the still picture steps in 
   await tab.waitForTimeout(300);
   await tab.evaluate(() => cut.restoreContext());
   await tab.waitForSelector('.home-top .shop.real.in:not(.plain)', { timeout: 20000 });
+});
+await step('a search that ends while the 3D shop is still getting ready leaves the right name on the sign', async () => {
+  const tab = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  await tab.addInitScript(() => {
+    globalThis.drawAnyway = true; globalThis.painted = []; let first = true;
+    const wait = setTimeout; globalThis.setTimeout = (job, ms, ...a) => wait(job, ms === 40 ? 500 : ms, ...a); // a slow graphics card: the first picture takes seconds
+    const { fillText } = CanvasRenderingContext2D.prototype, { flush } = WebGL2RenderingContext.prototype;
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...a) { painted.push(text); return fillText.call(this, text, ...a); };
+    WebGL2RenderingContext.prototype.flush = function () { if (first) { first = false; document.querySelector('.find input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } return flush.call(this); };
+  });
+  let release; const held = new Promise((r) => { release = r; });
+  await tab.route('**/3d/light-*', async (r) => { await held; await r.continue(); });
+  await tab.goto(url);
+  await tab.fill('.find input', someone.slice(0, 5));
+  await tab.waitForSelector('.find .sug:not([hidden]) li .tile');
+  await tab.waitForFunction(() => document.querySelector('.home-top .on-sign').textContent.trim() !== 'Your corner spot');
+  release();
+  await tab.waitForSelector('.home-top .shop.real', { timeout: 20000 });
+  assert.ok((await tab.evaluate(() => painted)).includes('Your corner spot'), 'the shop has its own name again');
 });
 await step('without 3D graphics the still picture does the same job', async () => {
   const flat = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();

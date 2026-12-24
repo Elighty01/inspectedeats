@@ -30,6 +30,7 @@ function tick(t) {
   if (moving.size) frame ||= requestAnimationFrame(tick); else last = 0;
 }
 const wake = (s) => { moving.add(s); frame ||= requestAnimationFrame(tick); };
+const rest = () => new Promise((r) => setTimeout(r));
 
 // ---- The graphics: code and light map are fetched once, when the first shop comes near ---------------------------------
 /** Loads a picture ready for use. Most browsers unpack it on the side, so the page doesn't have to wait. */
@@ -61,7 +62,7 @@ export class Shop {
     this.open = new Spring(0, 7.5, .72); this.lamp = new Spring(0, 16); this.shut = new Spring(g === 'X' ? 1 : 0, 8, .78);
     this.signTurn = new Spring(0, 7.5, .8); this.cardTurn = new Spring(0, 8, .62); this.swing = new Spring(0, 5.6, .13, 3e-3); this.count = new Spring(0, 7);
     this.near2 = { k: new Spring(1, 6), x: new Spring(.5, 6), y: new Spring(.5, 6) }; // the still picture: how much larger, and around which point
-    this.timers = []; this.near = false; this.size();
+    this.timers = []; this.near = false; this.lost = 0; this.size();
     new ResizeObserver(() => { this.size(); wake(this); }).observe(this.stage);
     new IntersectionObserver(([e]) => { this.near = e.isIntersecting; if (this.near) wake(this); }, { rootMargin: '60px' }).observe(el);
     if (!this.play) this.bar();
@@ -77,7 +78,7 @@ export class Shop {
   async begin() {
     const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
     // Phones may take the graphics away from a page in the background. The still picture steps in until they are back.
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.flatten(); });
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost++; this.flatten(); });
     canvas.addEventListener('webglcontextrestored', () => this.furnish(canvas).catch(() => this.flatten()));
     try {
       if (navigator.connection?.saveData) throw new Error('Saving data');
@@ -89,10 +90,15 @@ export class Shop {
 
   /** Gets the real thing ready, and puts it in place of the still picture. */
   async furnish(canvas) {
-    const { engine, art, light } = await getParts(), e = await engine(canvas, light, { weak: !!globalThis.drawAnyway }), { sign, g, points, r } = this.data;
-    this.art = art; e.print('prints', art.prints()); e.print('notice', art.notice()); e.print('sign', art.sign(sign)); e.print('card', art.card(g)); e.print('plate', art.plate(g !== 'X')); e.print('board', art.board(points, r));
-    this.field = (getComputedStyle(this.el).getPropertyValue('--field').match(/[\da-f]{2}/gi) || ['ff', 'c7', '2e']).map((x) => linear(parseInt(x, 16) / 255));
-    if (!canvas.isConnected) this.flat.after(canvas); await e.warm(this.picture); this.engine = e; this.chalked = `${points}${r}`; this.score(points); this.paint(); await new Promise(requestAnimationFrame); this.el.classList.remove('plain'); this.el.classList.add('real');
+    const { lost } = this, { engine, art, light } = await getParts(), e = await engine(canvas, light, { weak: !!globalThis.drawAnyway }), shown = this.data;
+    const own = ({ sign, g, points, r }) => ({ sign: art.sign(sign), card: art.card(g), plate: art.plate(g !== 'X'), board: art.board(points, r) }), print = (pictures) => { for (const name in pictures) e.print(name, pictures[name]); };
+    this.art = art; this.field = (getComputedStyle(this.el).getPropertyValue('--field').match(/[\da-f]{2}/gi) || ['ff', 'c7', '2e']).map((x) => linear(parseInt(x, 16) / 255));
+    print({ prints: art.prints() }); await rest(); print({ notice: art.notice() }); await rest(); print(own(shown)); await rest();
+    if (!canvas.isConnected) this.flat.after(canvas); await e.warm(this.picture);
+    if (lost !== this.lost) return; // the graphics went away meanwhile, and everything starts over when they are back
+    if (this.data !== shown) print(own(this.data)); // somebody has searched meanwhile
+    const { points, r } = this.data;
+    this.engine = e; this.chalked = `${points}${r}`; this.score(points); this.paint(); await new Promise(requestAnimationFrame); this.el.classList.remove('plain'); this.el.classList.add('real');
   }
   flatten() { this.engine = null; this.el.classList.remove('real'); this.el.classList.add('plain'); this.closer(); wake(this); }
 

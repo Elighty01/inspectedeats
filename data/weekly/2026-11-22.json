@@ -86,7 +86,7 @@
   {
    "id": 50097045,
    "name": "Chairman Sun",
-   "addr": "47-30 Vernon Boulevard",
+   "addr": "47-30 Vernon Blvd",
    "boro": 3,
    "zip": "11101",
    "d": "2026-11-16",
@@ -218,7 +218,7 @@
   {
    "id": 50194234,
    "name": "Win Hou",
-   "addr": "82-21 153rd Avenue",
+   "addr": "82-21 153rd Ave",
    "boro": 3,
    "zip": "11414",
    "d": "2026-11-20",
@@ -319,5 +319,6 @@
    ],
    "shut": false
   }
- ]
+ ],
+ "final": true
 }

@@ -37,7 +37,7 @@
   {
    "id": 50172158,
    "name": "Casa Toscana",
-   "addr": "41 W 40th St",
+   "addr": "41 West 40th Street",
    "boro": 0,
    "zip": "10018",
    "d": "2026-12-10",
@@ -209,7 +209,7 @@
   {
    "id": 50172158,
    "name": "Casa Toscana",
-   "addr": "41 W 40th St",
+   "addr": "41 West 40th Street",
    "boro": 0,
    "zip": "10018",
    "d": "2026-12-10",
@@ -328,8 +328,8 @@
     "Roaches",
     "Flies",
     "Hand-washing sink problem",
-    "Juice without a proper label",
     "Unclean food surfaces",
+    "Juice without a proper label",
     "Conditions that attract pests",
     "Utensils stored badly",
     "Dirty wiping cloths",

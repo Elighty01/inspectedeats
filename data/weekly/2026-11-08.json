@@ -125,28 +125,6 @@
  ],
  "top": [
   {
-   "id": 50108139,
-   "name": "Nha Minh",
-   "addr": "915 Wyckoff Avenue",
-   "boro": 3,
-   "zip": "11385",
-   "d": "2026-11-07",
-   "s": 111,
-   "found": [
-    "Cold food too warm",
-    "Hot food too cool",
-    "Not enough fridges or warmers",
-    "Unclean food surfaces",
-    "No food thermometer",
-    "Toilet problem",
-    "Eating or smoking in the kitchen",
-    "No approved food safety plan",
-    "Single-use items misused",
-    "No certified food safety supervisor"
-   ],
-   "shut": false
-  },
-  {
    "id": 50146844,
    "name": "El Quetzalito",
    "addr": "35-09 Junction Boulevard",
@@ -329,6 +307,26 @@
    "shut": false
   },
   {
+   "id": 50108139,
+   "name": "Nha Minh",
+   "addr": "915 Wyckoff Ave",
+   "boro": 3,
+   "zip": "11385",
+   "d": "2026-11-07",
+   "s": 54,
+   "found": [
+    "Cold food too warm",
+    "Not enough fridges or warmers",
+    "Unclean food surfaces",
+    "No food thermometer",
+    "Eating or smoking in the kitchen",
+    "No approved food safety plan",
+    "Single-use items misused",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
    "id": 50175125,
    "name": "Lenlen",
    "addr": "40 East 20th Street",
@@ -347,5 +345,6 @@
    ],
    "shut": false
   }
- ]
+ ],
+ "final": true
 }

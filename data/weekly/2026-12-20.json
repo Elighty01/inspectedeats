@@ -1,0 +1,351 @@
+{
+ "from": "2026-12-14",
+ "to": "2026-12-20",
+ "visits": 467,
+ "first": 152,
+ "firstA": 76,
+ "pests": {
+  "rats": 18,
+  "mice": 87,
+  "roaches": 33,
+  "flies": 87
+ },
+ "closures": [
+  {
+   "id": 50172118,
+   "name": "Dragon King Chinese Food Restaurant",
+   "addr": "446A Mother Gaston Boulevard",
+   "boro": 2,
+   "zip": "11212",
+   "d": "2026-12-17",
+   "s": 59,
+   "found": [
+    "Mice",
+    "Contaminated food",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment"
+   ],
+   "re": ""
+  },
+  {
+   "id": 50156200,
+   "name": "Creme of the Islands",
+   "addr": "436 Rockaway Avenue",
+   "boro": 2,
+   "zip": "11212",
+   "d": "2026-12-17",
+   "s": 48,
+   "found": [
+    "Mice",
+    "Flies",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Garbage stored badly",
+    "Pesticide used improperly"
+   ],
+   "re": ""
+  },
+  {
+   "id": 50086444,
+   "name": "Jerusalem Bagels",
+   "addr": "64-48 108th St",
+   "boro": 3,
+   "zip": "11375",
+   "d": "2026-12-16",
+   "s": 71,
+   "found": [
+    "Mice",
+    "Flies",
+    "Contaminated food",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment"
+   ],
+   "re": ""
+  },
+  {
+   "id": 50132634,
+   "name": "Authentic Flavaz",
+   "addr": "1377 East New York Avenue",
+   "boro": 2,
+   "zip": "11212",
+   "d": "2026-12-16",
+   "s": 51,
+   "found": [
+    "Rats",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "No pest control contract",
+    "Pesticide used improperly",
+    "No certified food safety supervisor"
+   ],
+   "re": "2026-12-19"
+  },
+  {
+   "id": 50161976,
+   "name": "New Fuzhou Restaurant",
+   "addr": "4922 8th Avenue",
+   "boro": 2,
+   "zip": "11220",
+   "d": "2026-12-15",
+   "s": 65,
+   "found": [
+    "Roaches",
+    "Flies",
+    "Contaminated food",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "No pest control contract",
+    "No certified food safety supervisor"
+   ],
+   "re": "2026-12-19"
+  },
+  {
+   "id": 40364179,
+   "name": "Miss Maime's Spoonbread Too",
+   "addr": "364 West 110th Street",
+   "boro": 0,
+   "zip": "10025",
+   "d": "2026-12-15",
+   "s": 45,
+   "found": [
+    "Rats",
+    "Flies",
+    "Hand-washing sink problem",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem"
+   ],
+   "re": "2026-12-19"
+  },
+  {
+   "id": 50194421,
+   "name": "Registan",
+   "addr": "461 Kings Highway",
+   "boro": 2,
+   "zip": "11223",
+   "d": "2026-12-14",
+   "s": 75,
+   "found": [
+    "Mice",
+    "Flies",
+    "Contaminated food",
+    "Hot food too cool",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "No certified food safety supervisor"
+   ],
+   "re": "2026-12-19"
+  }
+ ],
+ "top": [
+  {
+   "id": 50176357,
+   "name": "Dastaan Indian Kitchen",
+   "addr": "115 Smith Street",
+   "boro": 2,
+   "zip": "11201",
+   "d": "2026-12-15",
+   "s": 79,
+   "found": [
+    "Sewage or waste water",
+    "Sewage system problem",
+    "Rats",
+    "Roaches",
+    "Cold food too warm",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dishwashing not done properly",
+    "Single-use items misused",
+    "No plan for refillable containers"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50194421,
+   "name": "Registan",
+   "addr": "461 Kings Highway",
+   "boro": 2,
+   "zip": "11223",
+   "d": "2026-12-14",
+   "s": 75,
+   "found": [
+    "Mice",
+    "Flies",
+    "Contaminated food",
+    "Hot food too cool",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "No certified food safety supervisor"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50086444,
+   "name": "Jerusalem Bagels",
+   "addr": "64-48 108th St",
+   "boro": 3,
+   "zip": "11375",
+   "d": "2026-12-16",
+   "s": 71,
+   "found": [
+    "Mice",
+    "Flies",
+    "Contaminated food",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50166724,
+   "name": "Francesco Soho",
+   "addr": "470 Broome Street",
+   "boro": 0,
+   "zip": "10013",
+   "d": "2026-12-15",
+   "s": 67,
+   "found": [
+    "Flies",
+    "Hot food too cool",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "Dishwashing not done properly"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50161976,
+   "name": "New Fuzhou Restaurant",
+   "addr": "4922 8th Avenue",
+   "boro": 2,
+   "zip": "11220",
+   "d": "2026-12-15",
+   "s": 65,
+   "found": [
+    "Roaches",
+    "Flies",
+    "Contaminated food",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "No pest control contract",
+    "No certified food safety supervisor"
+   ],
+   "shut": true
+  },
+  {
+   "id": 41160010,
+   "name": "Cheffy Two",
+   "addr": "4759B White Plains Road",
+   "boro": 1,
+   "zip": "10470",
+   "d": "2026-12-17",
+   "s": 64,
+   "found": [
+    "Roaches",
+    "Flies",
+    "Cold food too warm",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment",
+    "No pest control contract",
+    "No plan for refillable containers"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50172118,
+   "name": "Dragon King Chinese Food Restaurant",
+   "addr": "446A Mother Gaston Boulevard",
+   "boro": 2,
+   "zip": "11212",
+   "d": "2026-12-17",
+   "s": 59,
+   "found": [
+    "Mice",
+    "Contaminated food",
+    "Hot food too cool",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50141153,
+   "name": "Meraki Greek Bistro",
+   "addr": "252 Grand Street",
+   "boro": 2,
+   "zip": "11211",
+   "d": "2026-12-16",
+   "s": 58,
+   "found": [
+    "Flies",
+    "Contaminated food",
+    "Hot food too cool",
+    "Conditions that attract pests",
+    "No approved food safety plan",
+    "Garbage stored badly"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50187193,
+   "name": "Lee & Bai",
+   "addr": "42-62 Hunter Street",
+   "boro": 3,
+   "zip": "11101",
+   "d": "2026-12-15",
+   "s": 58,
+   "found": [
+    "Spoiled or mislabeled food",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Hands not washed",
+    "Food left unprotected",
+    "Dirty or hard-to-clean equipment",
+    "Dishwashing not done properly",
+    "Poor personal hygiene",
+    "Single-use items misused",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50189228,
+   "name": "Primrose",
+   "addr": "127 West 26th Street",
+   "boro": 0,
+   "zip": "10001",
+   "d": "2026-12-15",
+   "s": 56,
+   "found": [
+    "Flies",
+    "Contaminated food",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Single-use items misused"
+   ],
+   "shut": false
+  }
+ ]
+}

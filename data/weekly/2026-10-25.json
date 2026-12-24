@@ -20,14 +20,14 @@
    "d": "2026-10-22",
    "s": 63,
    "found": [
+    "Unsafe or unpleasant conditions",
     "Rats",
     "Food from an unapproved source",
     "Food left unprotected",
     "Conditions that attract pests",
     "Poor personal hygiene",
     "Toilet not maintained",
-    "Single-use items misused",
-    "Unsafe or unpleasant conditions"
+    "Single-use items misused"
    ],
    "re": ""
   },
@@ -53,7 +53,7 @@
   {
    "id": 50117809,
    "name": "Ming Wong",
-   "addr": "61 Mott Street",
+   "addr": "61 Mott St",
    "boro": 0,
    "zip": "10013",
    "d": "2026-10-21",
@@ -433,5 +433,6 @@
    ],
    "shut": false
   }
- ]
+ ],
+ "final": true
 }

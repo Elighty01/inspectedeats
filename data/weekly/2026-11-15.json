@@ -20,13 +20,13 @@
    "d": "2026-11-12",
    "s": 103,
    "found": [
+    "Unsafe or unpleasant conditions",
     "Sewage or waste water",
     "Flies",
     "Contaminated food",
     "Hand-washing sink problem",
     "Food left unprotected",
-    "Conditions that attract pests",
-    "Unsafe or unpleasant conditions"
+    "Conditions that attract pests"
    ],
    "re": "2026-11-16"
   },
@@ -225,7 +225,7 @@
   {
    "id": 50099332,
    "name": "Raices Colombianas",
-   "addr": "86-02 37th Avenue",
+   "addr": "86-02 37th Ave",
    "boro": 3,
    "zip": "11372",
    "d": "2026-11-12",
@@ -269,7 +269,7 @@
   {
    "id": 50183895,
    "name": "Oxtail Boss",
-   "addr": "600 East 16th Street",
+   "addr": "600 E 16th St",
    "boro": 2,
    "zip": "11226",
    "d": "2026-11-14",
@@ -314,7 +314,7 @@
   {
    "id": 50183507,
    "name": "Dumpling Wang",
-   "addr": "42-37 27th Street",
+   "addr": "4237 27th St",
    "boro": 3,
    "zip": "11101",
    "d": "2026-11-12",
@@ -351,5 +351,6 @@
    ],
    "shut": false
   }
- ]
+ ],
+ "final": true
 }

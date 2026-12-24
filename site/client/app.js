@@ -1,14 +1,15 @@
 // Runs on every page: search suggestions, the storefront, watchlist buttons, sharing, list filters.
 import { esc, range } from '../shared/format.mjs';
-import { tile } from '../shared/place.mjs';
+import { tile, glance } from '../shared/place.mjs';
 import { base, findPlaces, findAreas, lineUrl, lineWhere } from './find.js';
 import { saved, toggle } from './saved.js';
 import { wireShops, shopOf, flyToWatchlist } from './shop.js';
 
 wireShops();
-/** On the front page the shop turns into whatever you are about to pick. */
-const live = document.querySelector('[data-live] .shop');
-const preview = (p) => live && shopOf(live).become(p ? { sign: p[1], g: p[6], points: p[7], r: p[7] == null ? '' : range(p[7]) } : undefined);
+/** On the front page the shop turns into whatever you are about to pick, and the words below it follow. */
+const live = document.querySelector('[data-live] .shop'), line = document.querySelector('[data-live] .fact'), own = line?.innerHTML;
+const preview = (p) => live && shopOf(live).become(p ? { sign: p[1], g: p[6], points: p[7], r: p[7] == null ? '' : range(p[7]), about: glance(p) } : undefined);
+live?.addEventListener('become', (e) => { line.style.minHeight ||= `${line.getBoundingClientRect().height}px`; line.innerHTML = e.detail.about || own; }); // as high as before, so nothing below it moves
 
 // ---- Search suggestions ----------------------------------------------------
 let n = 0;

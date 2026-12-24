@@ -175,9 +175,10 @@ export class Shop {
   }
 
   // ---- Becoming another restaurant: the sign and the card turn over, the board counts ------------------------------------
-  /** next: { sign, g, points, r }, or nothing to go back to the shop's own. */
+  /** next: { sign, g, points, r, about }, or nothing to go back to the shop's own. The words around the shop hear about it. */
   become(next = this.own) {
-    const was = this.data; if (next.sign === was.sign && next.g === was.g && String(next.points) === String(was.points)) return; this.data = next; this.el.dataset.g = next.g;
+    const was = this.data; if (next.sign === was.sign && next.g === was.g && String(next.points) === String(was.points) && next.about === was.about) return; this.data = next; this.el.dataset.g = next.g;
+    this.el.dispatchEvent(new CustomEvent('become', { detail: next }));
     if (!this.engine) { const f = this.flat, s = f.querySelector('.on-sign span'); if (s) s.textContent = next.sign; const l = f.querySelector('.letter'); if (l) { l.textContent = { X: 'Closed', P: 'Grade pending', N: 'Not graded yet' }[next.g] || next.g; l.className = `letter ${'ABC'.includes(next.g) ? next.g : 'words'}`; } }
     if (next.sign !== was.sign) this.signTurn.to(this.signTurn.goal - 2 * Math.PI); if (next.g !== was.g) this.flip();
     this.score(next.points, was.points); if (!this.play) { this.shut.to(next.g === 'X' ? 1 : 0); this.lamp.to(next.g === 'X' ? 0 : 1); if (this.engine) this.engine.print('plate', this.art.plate(next.g !== 'X')); }

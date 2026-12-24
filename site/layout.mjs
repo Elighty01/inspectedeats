@@ -1,6 +1,7 @@
 // The frame around every page, and the pieces pages share.
 import { esc, fmtDate, time, num, placeUrl, BOROUGHS, list, lower } from './shared/format.mjs';
 import { tile, chip } from './shared/place.mjs';
+import { TINY } from './tiny.mjs';
 
 /** Colours a page can stand on. The browser's own bars on a phone take the same one. */
 const FIELDS = { taxi: '#ffc72e', mint: '#bfe6d4', amber: '#ffdb7a', coral: '#ffb79d', rose: '#ffb1aa', sky: '#b9e1f2', stone: '#dfe8e3' };
@@ -51,9 +52,13 @@ export function makeKit(ctx) {
   function layout({ path, title, desc, body, hero = '', art = '', index = true, ld = [], script = '', og = 'home', plainTitle = false, search = true, extraHead = '', field = '' }) {
     const full = plainTitle ? title : `${title} | ${settings.name}`;
     const allow = index && !hidden;
-    // The picture of the shop is the largest thing on its page, so the browser should start on it at once.
-    const g = /<div class="shop g-(\w)/.exec(hero)?.[1], still = g && `3d/shop-${g === 'X' ? 'shut' : 'closed'}`;
-    const early = g ? `<link rel="preload" as="image" type="image/webp" href="${base}${assets.stills[`${still}.webp`]}" media="(max-width:640px),(max-resolution:1.29dppx)"><link rel="preload" as="image" type="image/webp" href="${base}${assets.stills[`${still}-2x.webp`]}" media="(min-width:641px) and (min-resolution:1.3dppx)">\n` : '';
+    // The picture of the shop is the largest thing on its page, so the browser should start on it at once. Where one restaurant
+    // is opened from the search, the shop is drawn later: that page gets ready for either kind.
+    const g = /<div class="shop g-(\w)/.exec(hero)?.[1] || (script === 'place' ? 'A' : ''), still = `3d/shop-${g === 'X' ? 'shut' : 'closed'}`;
+    // Until a picture is there, a tiny version of it stands in, right here in the page.
+    const tiny = [...(script === 'place' ? ['shop-closed', 'shop-shut'] : g ? [still.slice(3)] : []), ...[...art.matchAll(/<div class="lot (down|up)"/g)].map((m, i) => `lot-${(i % 4) + 1}-${m[1] === 'down' ? 'shut' : 'open'}`)];
+    const early = (g ? `<link rel="preload" as="image" type="image/webp" href="${base}${assets.stills[`${still}.webp`]}" media="(max-width:640px),(max-resolution:1.29dppx)"><link rel="preload" as="image" type="image/webp" href="${base}${assets.stills[`${still}-2x.webp`]}" media="(min-width:641px) and (min-resolution:1.3dppx)">\n` : '')
+      + (tiny.length ? `<style>:root{${tiny.map((n) => `--${n}:url(data:image/webp;base64,${TINY[n]})`).join(';')}}</style>\n` : '');
     const blocks = [].concat(ld).map((o) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`).join('\n');
     return `<!doctype html>
 <html lang="en" data-base="${base}" data-v="${assets.version}">

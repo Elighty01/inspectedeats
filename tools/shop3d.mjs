@@ -2,6 +2,7 @@
 //   node tools/shop3d.mjs            works out the light, then takes the still pictures (about 15 minutes)
 //   node tools/shop3d.mjs quick      the same, rougher, to try something out (half a minute)
 //   node tools/shop3d.mjs stills     only takes the still pictures again
+//   node tools/shop3d.mjs tiny       only makes the tiny versions of them again
 // Needs a C compiler, Playwright and Chrome. Set PLAYWRIGHT_FROM and CHROME when they are not in the usual place.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -77,6 +78,8 @@ async function light() {
   console.log(`${name}: ${(webp.length / 1024).toFixed(0)} KB`);
 }
 
-if (what !== 'stills') await light();
-if (what !== 'light') await (await import('./stills.mjs')).stills(out);
+const { stills, tiny } = await import('./stills.mjs');
+if (!['stills', 'tiny'].includes(what)) await light();
+if (!['light', 'tiny'].includes(what)) await stills(out);
+if (what !== 'light') await tiny(out, path.join(root, 'site/tiny.mjs'));
 await (await open()).context().browser().close();

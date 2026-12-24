@@ -9,6 +9,7 @@ import { makeKit } from './layout.mjs';
 import { compact, line } from '../bot/compact.mjs';
 import { csv } from '../bot/csv.mjs';
 import { stillCss } from './still.mjs';
+import { TINY } from './tiny.mjs';
 import * as lists from './pages/lists.mjs';
 import * as areas from './pages/areas.mjs';
 import * as info from './pages/info.mjs';
@@ -36,7 +37,8 @@ export function build({ model, weeks, settings, siteUrl, outDir, zipNames, repo 
   // A new picture gets a new address, so nobody sees an old one next to new styles
   const stills = Object.fromEntries(fs.readdirSync(path.join(HERE, 'static/3d')).map((f) => [`3d/${f}`, `3d/${f}?${hash(fs.readFileSync(path.join(HERE, 'static/3d', f)))}`]));
   const css = (fs.readdirSync(path.join(HERE, 'styles')).sort().map((f) => fs.readFileSync(path.join(HERE, 'styles', f), 'utf8')).join('\n') + stillCss())
-    .replace(/url\((3d\/[\w.-]+)\)/g, (_, f) => `url(${stills[f]})`);
+    // Behind it stands a tiny one for the moment before it has arrived. The page itself brings that along: see site/layout.mjs
+    .replace(/url\((3d\/([\w-]+?)(?:-2x)?\.webp)\)/g, (_, f, name) => `url(${stills[f]})${TINY[name] ? `,var(--${name},none)` : ''}`);
   const scripts = {};
   for (const dir of ['client', 'shared']) {
     for (const f of fs.readdirSync(path.join(HERE, dir))) {

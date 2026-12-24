@@ -6,7 +6,7 @@
 .flat,.still,.stage canvas,.pins{position:absolute;inset:0;width:100%;height:100%}
 .flat{pointer-events:none}
 .flat>div{position:absolute;left:50%;top:50%}
-.still{background:url(3d/shop-closed.webp) 50%/100% 100% no-repeat}
+.still{background:50%/100% 100% no-repeat;background-image:url(3d/shop-closed.webp)}
 .g-X .still{background-image:url(3d/shop-shut.webp)}
 /* Large sharp screens get a larger picture. site/layout.mjs asks for the same one early, with the same words. */
 @media (min-width:641px) and (min-resolution:1.3dppx){.still{background-image:url(3d/shop-closed-2x.webp)}.g-X .still{background-image:url(3d/shop-shut-2x.webp)}}

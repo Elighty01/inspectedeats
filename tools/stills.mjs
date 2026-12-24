@@ -40,3 +40,26 @@ export async function stills(out) {
   const files = await photograph(all.map((x) => x[1]), .82);
   files.forEach((b, i) => { fs.writeFileSync(path.join(out, all[i][0]), b); console.log(`${all[i][0]}: ${(b.length / 1024).toFixed(0)} KB`); });
 }
+
+/** Takes the colour profile out of a picture in WebP. In a tiny one it is most of the file. */
+function bare(webp) {
+  const parts = []; for (let at = 12; at < webp.length;) { const size = 8 + webp.readUInt32LE(at + 4), end = at + size + (size % 2); parts.push(webp.subarray(at, end)); at = end; }
+  const kept = parts.filter((p) => p.toString('latin1', 0, 4) !== 'ICCP'); if (kept[0].toString('latin1', 0, 4) === 'VP8X') kept[0][8] &= ~0x20;
+  const out = Buffer.concat([webp.subarray(0, 12), ...kept]); out.writeUInt32LE(out.length - 8, 4); return out;
+}
+
+/** The same pictures, tiny. A page brings its own along, so something of the shop stands there at once, also where the picture
+    itself takes a second to arrive. Their outline is drawn in a little: nothing may show beside the sharp picture. */
+export async function tiny(from, file) {
+  const names = ['shop-closed', 'shop-shut', ...[1, 2, 3, 4].flatMap((i) => [`lot-${i}-open`, `lot-${i}-shut`])], tab = await open();
+  const all = await tab.evaluate(async (pictures) => Promise.all(pictures.map(async ([data, w]) => {
+    const i = new Image(); i.src = `data:image/webp;base64,${data}`; await i.decode();
+    let c = i, width = i.width, height = i.height;
+    while (width > w) { const k = Math.min(2, width / w); width /= k; height /= k; const next = document.createElement('canvas'); next.width = Math.round(width); next.height = Math.round(height); const g = next.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, next.width, next.height); c = next; }
+    const g = c.getContext('2d'), px = g.getImageData(0, 0, c.width, c.height), was = px.data.slice(), solid = (x, y) => x >= 0 && y >= 0 && x < c.width && y < c.height && was[(y * c.width + x) * 4 + 3] > 250;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { let all = true; for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) all &&= solid(x + k, y + j); px.data[(y * c.width + x) * 4 + 3] = all ? 255 : 0; }
+    g.putImageData(px, 0, 0); return c.toDataURL('image/webp', .3).split(',')[1];
+  })), names.map((n) => [fs.readFileSync(path.join(from, `${n}.webp`)).toString('base64'), n.startsWith('lot') ? 36 : 96]));
+  fs.writeFileSync(file, `// Written by tools/shop3d.mjs: the still pictures of the shop, tiny. site/layout.mjs puts them into the pages.\nexport const TINY = {\n${all.map((x, i) => `  '${names[i]}': '${bare(Buffer.from(x, 'base64')).toString('base64')}',`).join('\n')}\n};\n`);
+  console.log(`${names.length} tiny pictures: ${(fs.statSync(file).size / 1024).toFixed(1)} KB`);
+}

@@ -56,6 +56,13 @@ export function verdict(p, today) {
   return k ? `The card says ${g}. The latest inspection gave ${pts(k[2])}.` : `The card says ${g}.`;
 }
 
+/** The same for a line from the search, which knows less: for the words under the shop on the front page. */
+export function glance([, , , , , , g, s, day]) {
+  const card = { P: 'the grade is pending', N: 'there is no grade yet', X: 'the city has ordered it closed' }[g] || `the card says ${g}`;
+  if (s == null) return g === 'N' ? 'It has not had a full inspection yet, so there is no grade.' : `${card[0].toUpperCase()}${card.slice(1)}.`;
+  return `<b>${s}</b> ${s === 1 ? 'point' : 'points'} at its latest inspection, on ${fmtDate(day, true)}. That is in the ${range(s)} range, ${'ABC'.includes(g) && g !== range(s) ? 'but' : 'and'} ${card}.`;
+}
+
 /** One plain sentence or two on why the card says what it says, and a warning when the record is old. */
 export function explain(p, today) {
   const { w, k } = p;

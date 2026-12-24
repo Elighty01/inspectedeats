@@ -139,12 +139,17 @@ for (const [device, opts] of [['desktop', { viewport: { width: 1280, height: 900
   await step(`${device}: the shop becomes the restaurant you are searching for`, async () => {
     await go('');
     await page.waitForSelector('.home-top .shop.real.open', { timeout: 20000 });
+    const words = () => page.evaluate(() => [document.querySelector('.home-top .fact').textContent, document.querySelector('.try').getBoundingClientRect().top + scrollY]), own = await words();
     await page.fill('.find input', first.name.slice(0, 5));
     await page.waitForSelector('.find .sug:not([hidden]) li .tile');
     const tile = await page.$eval('.find .sug li .tile', (t) => t.className.slice(-1));
     await page.waitForFunction((g) => document.querySelector('.home-top .shop').dataset.g === g, tile);
+    const [line, below] = await words();
+    assert.match(line, { P: /grade is pending/, N: /no grade/, X: /ordered it closed/ }[tile] || new RegExp(`card says ${tile}\\.`), 'the words below are about the restaurant on the sign');
+    assert.equal(below, own[1], 'and nothing on the page moves');
     await page.press('.find input', 'Escape');
     await page.waitForFunction(() => document.querySelector('.home-top .shop').dataset.g === 'A');
+    assert.deepEqual(await words(), own);
     // Stepping inside while it plays somebody else: it is itself again, and you stay inside.
     await page.fill('.find input', first.name.slice(0, 6));
     await page.waitForSelector('.find .sug:not([hidden]) li .tile');
@@ -152,6 +157,7 @@ for (const [device, opts] of [['desktop', { viewport: { width: 1280, height: 900
     await page.waitForTimeout(600);
     assert.ok(await page.$('.home-top .shop.in'), 'thrown out again');
     assert.equal(await page.$eval('.home-top .shop', (s) => s.dataset.g), 'A');
+    assert.deepEqual(await words(), own);
   });
   await step(`${device}: the kitchen follows as you read what was found`, async () => {
     const many = await page.evaluate(async (u) => { for (let s = 0; s < 80; s++) { const d = await (await fetch(`${u}data/r/${s}.json`)).json(); const r = Object.values(d).find((x) => x.pg && x.k && x.w[0] !== 'X' && x.h.find((h) => h[0] === x.k[0])?.[5].length > 4); if (r) return `r/${r.u}-${r.i}/`; } return null; }, url);
@@ -254,6 +260,19 @@ await step('a search that ends while the 3D shop is still getting ready leaves t
   release();
   await tab.waitForSelector('.home-top .shop.real', { timeout: 20000 });
   assert.ok((await tab.evaluate(() => painted)).includes('Your corner spot'), 'the shop has its own name again');
+});
+await step('on a slow connection the shop stands there before its picture has arrived', async () => {
+  const slow = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  await slow.route(/\/3d\/shop-/, () => {}); // it never arrives
+  await slow.goto(url, { waitUntil: 'domcontentloaded' });
+  await slow.waitForTimeout(500);
+  const shot = (await slow.screenshot()).toString('base64');
+  const [sign, page] = await slow.evaluate(async (data) => {
+    const i = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()), g = new OffscreenCanvas(i.width, i.height).getContext('2d'); g.drawImage(i, 0, 0);
+    const at = (x, y) => g.getImageData(x, y, 1, 1).data.slice(0, 3).reduce((a, b) => a + b), r = document.querySelector('.home-top .on-sign').getBoundingClientRect();
+    return [at(r.left + r.width * .05, r.top + r.height / 2), at(8, 200)];
+  }, shot);
+  assert.ok(sign < page / 2, `the name stands on a dark sign, not on the bare page (${sign}, ${page})`);
 });
 await step('without 3D graphics the still picture does the same job', async () => {
   const flat = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { verdict, fieldOf, placeView, placeMeta } from '../site/shared/place.mjs';
+import { verdict, glance, fieldOf, placeView, placeMeta } from '../site/shared/place.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { storefront, stairs, stairAt, lot, signLines } from '../site/shared/shop.mjs';
@@ -50,6 +50,21 @@ test('a long name is set smaller, breaks after a slash, and stays safe', () => {
   assert.equal(h1('Joe & Co'), '<h1>Joe &amp; Co</h1>');
   assert.equal(h1('Pour Authority/Little Flower/Orpheus Apollo'), '<h1 class="long">Pour Authority/<wbr>Little Flower/<wbr>Orpheus Apollo</h1>');
   assert.match(h1(`${'Eats '.repeat(15)}<b>`), /^<h1 class="longest">.*&lt;b&gt;<\/h1>$/);
+});
+
+test('the words under the shop fit the restaurant it is showing', () => {
+  const words = (g, s, day = '2026-10-19') => glance([50000001, 'EL TORO', 'el-toro', '1 MAIN ST', '10001', 0, g, s, day, 1]).replace(/<\/?b>/g, '');
+  assert.equal(words('A', 9), '9 points at its latest inspection, on Oct 19, 2026. That is in the A range, and the card says A.');
+  assert.equal(words('A', 39), '39 points at its latest inspection, on Oct 19, 2026. That is in the C range, but the card says A.');
+  assert.equal(words('B', 1), '1 point at its latest inspection, on Oct 19, 2026. That is in the A range, but the card says B.');
+  assert.equal(words('P', 52), '52 points at its latest inspection, on Oct 19, 2026. That is in the C range, and the grade is pending.');
+  assert.equal(words('N', 20), '20 points at its latest inspection, on Oct 19, 2026. That is in the B range, and there is no grade yet.');
+  assert.equal(words('X', 72), '72 points at its latest inspection, on Oct 19, 2026. That is in the C range, and the city has ordered it closed.');
+  // Without a full inspection there are no points to speak of
+  assert.equal(words('N', null), 'It has not had a full inspection yet, so there is no grade.');
+  assert.equal(words('P', null), 'The grade is pending.');
+  assert.equal(words('X', null), 'The city has ordered it closed.');
+  assert.equal(words('B', null), 'The card says B.');
 });
 
 test('the shop shows the right name, letter, points and pins', () => {

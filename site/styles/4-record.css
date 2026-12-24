@@ -130,8 +130,8 @@
 @media (max-width:900px){
   .place-top{display:block;--w:min(100vw,560px)}
   .place-top .scenebox{display:contents}
-  .place-top .shop{--see:188px;z-index:5;top:calc(var(--see) - var(--w)/1.08);width:var(--w);max-width:none;margin:0 calc(50% - var(--w)/2);background:var(--field)}
-  .place-top .shop::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(var(--field),transparent);pointer-events:none}
+  .place-top .shop{--see:188px;z-index:5;top:calc(var(--see) - var(--w)/1.08);width:var(--w);max-width:none;margin:0 calc(50% - var(--w)/2);background:var(--field);box-shadow:0 0 0 50vw var(--field);clip-path:inset(0 -50vw -14px)}
+  .place-top .shop::after{content:"";position:absolute;z-index:1;left:-50vw;right:-50vw;top:100%;height:14px;background:linear-gradient(var(--field),transparent);pointer-events:none}
   .place-top:not(:has(.vio)) .shop{position:relative;top:0}
   .place-top .walk{padding:0 18px;min-height:58px}
   .place-top .at .there p b{display:none}

@@ -217,16 +217,17 @@ export class Shop {
 function follow(shop, list) {
   const items = [...list.children]; if (!items.length || items.length !== shop.pins.length) return;
   const wide = matchMedia('(min-width:901px)'); let wait = 0, ask = 0;
+  /** On a phone the upper part of the picture slides out of sight. Inside, move the view into the part that is left. */
+  const centre = () => { const { top, height } = shop.stage.getBoundingClientRect(); shop.shift.to(wide.matches || shop.at < 0 ? 0 : -clamp(-top, 0, height) / 2 / height); wake(shop); };
   const look = () => {
-    ask = 0; const box = shop.stage.getBoundingClientRect(), over = clamp(-box.top, 0, box.height); shop.shift.to(wide.matches ? 0 : -over / 2 / box.height); wake(shop);
-    if (performance.now() < wait) return; // somebody pressed something: let the page arrive first
+    ask = 0; centre(); if (performance.now() < wait) return; // somebody pressed something: let the page arrive first
     const line = wide.matches ? innerHeight * .42 : Math.min(innerHeight * .62, shop.el.getBoundingClientRect().bottom + 74), first = items[0].getBoundingClientRect().top;
     if (first > line) { if (shop.led) { shop.led = false; shop.go(-1, 'scroll'); } return; }
     let i = 0; items.forEach((li, j) => { if (li.getBoundingClientRect().top <= line) i = j; }); shop.led = true; shop.go(i + 1, 'scroll');
   };
   addEventListener('scroll', () => { ask ||= requestAnimationFrame(look); }, { passive: true }); addEventListener('resize', () => { ask ||= requestAnimationFrame(look); });
   shop.el.addEventListener('walk', ({ detail: { at, by } }) => {
-    items.forEach((li, j) => li.classList.toggle('now', j === at - 1)); if (by === 'press') shop.led = false; if (by !== 'press' || at < 1) { if (by === 'press') wait = performance.now() + 400; return; }
+    centre(); items.forEach((li, j) => li.classList.toggle('now', j === at - 1)); if (by === 'press') shop.led = false; if (by !== 'press' || at < 1) { if (by === 'press') wait = performance.now() + 400; return; }
     // Bring the words along, unless they can already be read
     const li = items[at - 1].getBoundingClientRect(), top = wide.matches ? 110 : 206, end = innerHeight - (wide.matches ? 30 : 100); wait = performance.now() + 1100;
     if (li.top < top || li.bottom > end) scrollBy({ top: li.top - (wide.matches ? innerHeight * .36 : top), behavior: calm.matches ? 'auto' : 'smooth' });

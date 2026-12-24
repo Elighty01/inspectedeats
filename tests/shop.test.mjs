@@ -40,6 +40,7 @@ test('points with nothing listed beside them are never called “no violations�
   assert.match(bare, /gives the points, but not what they were for/);
   const clean = show(rec(['A', '2026-05-21', 0], ['2026-05-21', 'CI', 0, 0]));
   assert.match(clean, /No violations were recorded/);
+  assert.match(clean, /The kitchen in the picture is a drawing, the same for every restaurant/);
   assert.match(bare, /data-none="The city’s record lists no details"/);
   assert.doesNotMatch(clean, /data-none/);
 });

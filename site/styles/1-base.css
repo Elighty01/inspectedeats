@@ -5,7 +5,7 @@
    The colour says what the page is about: mint for the A range, yellow for B, coral
    for C, rose for closed. Things you can press are solid blocks with a visible edge. */
 :root{
-  --ink:#0c2f26; --soft:#48635a; --paint:#0f6b52; --deep:#07382c; --leaf:#2b9373; --red:#c8202b;
+  --ink:#0c2f26; --soft:#48635a; --paint:#0f6b52; --deep:#07382c; --red:#c8202b;
   --taxi:#ffc72e; --mint:#bfe6d4; --amber:#ffdb7a; --coral:#ffb79d; --rose:#ffb1aa; --sky:#b9e1f2; --stone:#dfe8e3;
   --paper:#fffdf4; --wall:#f2f7f4; --line:#d9e3de; --edge:#cbd8d2;
   --a-bg:#d8efe3; --a-ink:#07452f; --b-bg:#ffe29a; --b-ink:#553700; --c-bg:#ffd0c0; --c-ink:#7c1c06;

@@ -6,9 +6,11 @@
 .flat,.still,.stage canvas,.pins{position:absolute;inset:0;width:100%;height:100%}
 .flat{pointer-events:none}
 .flat>div{position:absolute;left:50%;top:50%}
-.still{background:url(3d/shop-closed.webp) 50%/100% 100% no-repeat;background-image:image-set(url(3d/shop-closed.webp) 1x,url(3d/shop-closed-2x.webp) 1.6x)}
+.still{background:url(3d/shop-closed.webp) 50%/100% 100% no-repeat}
+.g-X .still{background-image:url(3d/shop-shut.webp)}
+/* Large sharp screens get a larger picture. site/layout.mjs asks for the same one early, with the same words. */
+@media (min-width:641px) and (min-resolution:1.3dppx){.still{background-image:url(3d/shop-closed-2x.webp)}.g-X .still{background-image:url(3d/shop-shut-2x.webp)}}
 .still.up{background-image:url(3d/shop-open-2x.webp);opacity:0;display:none}
-.g-X .still{background-image:image-set(url(3d/shop-shut.webp) 1x,url(3d/shop-shut-2x.webp) 1.6x)}
 .play .still,.play .still.up{background-image:url(3d/shop-play.webp)}
 .play .stage{overflow:clip;border-radius:22px;background:linear-gradient(#a9dcf0,#d9f0f7 70%)}
 .plain .still.up{display:block}
@@ -44,7 +46,7 @@
 .live .pin{opacity:1}
 .pin.off{opacity:0;pointer-events:none}
 .pin:focus-visible{border-radius:50%;outline-offset:4px}
-.in .pin:not(.now){opacity:.92}
+.in .pin:not(.now):not(.off){opacity:.92}
 .pin.now{z-index:2;box-shadow:0 0 0 3px #fff,0 0 0 7px var(--taxi),0 8px 16px 6px rgba(3,30,23,.35)}
 @media (hover:hover){
   .pin::after{content:attr(aria-label);position:absolute;z-index:3;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);width:max-content;max-width:210px;padding:6px 11px 7px;border-radius:8px;background:var(--ink);color:#fff;font:600 .95rem/1.25 var(--text);text-align:center;pointer-events:none;opacity:0}
@@ -57,6 +59,7 @@
 .walk{min-height:64px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:center}
 .walk .small{color:inherit}
 .plain .walk .small{display:none}
+.plain .stage{cursor:default}
 .there{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:9px;align-items:center}
 .there p{margin:0;padding:0 5px;line-height:1.22}
 .there p b{display:block;font:800 1.08rem/1.18 var(--sign);font-stretch:108%}

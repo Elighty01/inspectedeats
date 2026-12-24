@@ -42,8 +42,9 @@ const lamps = patches.filter((p) => POWER[p.name]).flatMap((p) => {
   if (wide < .05 || deep < .05 || (p.name === 'hoodlight' && Math.abs(p.pos[1] - 1.905) > .003)) return [];
   const f = p.name === 'hoodlight' ? 1 : .886; return [[(side[0][0] + side[0][1]) / 2, side[1][0] - .012, (side[2][0] + side[2][1]) / 2, wide * f, 0, 0, 0, 0, deep * f, 0, -1, 0, ...POWER[p.name]]];
 });
-/** What rays can hit a part, and what it can see itself. The parts that move throw no shadow on the rest. */
-const kind = (p) => (/^front/.test(p.group) ? [2, 3] : /^(shutter|notice)/.test(p.group) ? [4, 5] : glass(p) ? [0, 0] : [p.shadow ? 1 : 0, 1]);
+/** What rays can hit a part, and what it can see itself. The parts that move throw no shadow on the rest, and the back of the
+    sign is lit as if nothing stood behind it, for when it turns over. */
+const kind = (p) => (p.group === 'sign' ? [0, p.name === 'free' ? 8 : 1] : /^front/.test(p.group) ? [2, 3] : /^(shutter|notice)/.test(p.group) ? [4, 5] : glass(p) ? [0, 0] : [p.shadow ? 1 : 0, 1]);
 
 async function light() {
   let lo = 5, hi = 200, places; for (let i = 0; i < 18; i++) { const mid = (lo + hi) / 2, p = pack(mid); if (p) { lo = mid; places = p; } else hi = mid; }

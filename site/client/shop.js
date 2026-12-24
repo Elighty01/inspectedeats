@@ -1,40 +1,45 @@
 // Brings the shops to life. The front rolls up, the lamps come on, and a pin drops on everything the inspector
 // found. You can turn the shop round, step inside, and walk from one finding to the next.
 // Until the graphics are ready, and where they can't run, the still picture does the same job, only flat.
-import { SPOTS, REST, INSIDE, PLAY, SHAPE, eyeOf, project, spread, hidden } from '../shared/spots.mjs';
+import { SPOTS, REST, INSIDE, PLAY, eyeOf, project, spread, hidden } from '../shared/spots.mjs';
 import { plural } from '../shared/format.mjs';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const base = document.documentElement.dataset.base;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
-/** A value that moves the way a spring does. bounce: 1 settles without overshooting, less swings back and forth. */
-export class Spring {
-  constructor(x, speed = 12, bounce = 1) { Object.assign(this, { x, goal: x, v: 0, speed, bounce }); }
+/** A value that moves the way a spring does. bounce: 1 settles without overshooting, less swings back and forth. fine: when it counts as still. */
+class Spring {
+  constructor(x, speed = 12, bounce = 1, fine = 4e-4) { Object.assign(this, { x, goal: x, v: 0, speed, bounce, fine }); }
   to(goal, now = calm.matches) { this.goal = goal; if (now) { this.x = goal; this.v = 0; } }
   step(dt) {
     for (let t = dt; t > 0; t -= .004) { const h = Math.min(t, .004); this.v += (this.speed ** 2 * (this.goal - this.x) - 2 * this.bounce * this.speed * this.v) * h; this.x += this.v * h; }
-    if (Math.abs(this.goal - this.x) + Math.abs(this.v) * .1 > 4e-4) return true;
+    if (Math.abs(this.goal - this.x) + Math.abs(this.v) * .1 > this.fine) return true;
     const moved = this.x !== this.goal; this.x = this.goal; this.v = 0; return moved;
   }
 }
 
 // ---- One clock for all shops. It stops as soon as nothing moves. ------------------------------------------------------
-const moving = new Set(); let frame = 0, last = 0, slow = 0, detail = Math.min(devicePixelRatio || 1, 2);
+// Dots per pixel: for a picture that stands still, and for pictures in motion, which may be coarser on a slow machine.
+const SHARP = Math.min(devicePixelRatio || 1, 2);
+const moving = new Set(); let frame = 0, last = 0, slow = 0, detail = SHARP;
 function tick(t) {
   const gap = t - (last || t - 16); last = t; frame = 0;
-  // Too many slow pictures in a row: draw them a little coarser from now on.
-  slow = gap > 34 && gap < 400 ? slow + 1 : Math.max(0, slow - .5); if (slow > 14 && detail > 1) { detail = Math.max(1, detail * .72); slow = 0; }
+  slow = gap > 34 && gap < 400 ? slow + 1 : Math.max(0, slow - .5); if (slow > 12 && detail > .6) { detail = Math.max(.6, detail * .75); slow = 0; }
   for (const s of [...moving]) if (!s.step(Math.min(gap / 1000, .05))) moving.delete(s);
   if (moving.size) frame ||= requestAnimationFrame(tick); else last = 0;
 }
 const wake = (s) => { moving.add(s); frame ||= requestAnimationFrame(tick); };
 
 // ---- The graphics: code and light map are fetched once, when the first shop comes near ---------------------------------
+/** Loads a picture ready for use. Most browsers unpack it on the side, so the page doesn't have to wait. */
+async function picture(url) {
+  try { return await createImageBitmap(await (await fetch(url)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch { const i = new Image(); i.src = url; await i.decode(); return i; }
+}
 let parts;
 const getParts = () => (parts ||= (async () => {
   const [{ engine }, art, { LIGHT }] = await Promise.all([import('./engine.js'), import('./art.js'), import('./places.js'), ...['900 60px Archivo', '800 60px Archivo', '700 40px "Source Sans"'].map((f) => document.fonts.load(f))]);
-  const light = new Image(); light.src = base + LIGHT; await light.decode(); return { engine, art, light };
+  return { engine, art, light: await picture(base + LIGHT) };
 })());
 const linear = (c) => (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
 const BUTTON = { back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7' };
@@ -48,13 +53,13 @@ export class Shop {
     shops.set(el, this);
     this.el = el; this.stage = el.querySelector('.stage'); this.flat = el.querySelector('.flat'); this.play = el.classList.contains('play');
     const { sign, g, points, r } = el.dataset; this.data = { sign, g, points: points ?? null, r }; this.own = this.data;
-    this.pins = [...el.querySelectorAll('.pin')].map((p) => ({ el: p, spot: p.dataset.spot, t: p.getAttribute('aria-label'), x: p.dataset.x, pop: new Spring(0, 15, .55), dx: 0, dy: 0 }));
+    this.pins = [...el.querySelectorAll('.pin')].map((p) => ({ el: p, spot: p.dataset.spot, t: p.getAttribute('aria-label'), x: p.dataset.x, pop: new Spring(0, 15, .55) }));
     this.at = -1; // where the visitor is: -1 across the street, 0 inside, 1 and up at a pin
     const v = this.home = this.play ? PLAY : REST;
     this.cam = Object.fromEntries(Object.keys(v).map((k) => [k, new Spring(k === 'far' ? Math.log(v.far) : v[k], 5.4)]));
     this.turn = new Spring(0, 11); this.tilt = new Spring(0, 11); this.shift = new Spring(0, 14);
     this.open = new Spring(0, 7.5, .72); this.lamp = new Spring(0, 16); this.shut = new Spring(g === 'X' ? 1 : 0, 8, .78);
-    this.signTurn = new Spring(0, 7.5, .8); this.cardTurn = new Spring(0, 8, .62); this.swing = new Spring(0, 5.6, .1); this.count = new Spring(0, 7);
+    this.signTurn = new Spring(0, 7.5, .8); this.cardTurn = new Spring(0, 8, .62); this.swing = new Spring(0, 5.6, .13, 3e-3); this.count = new Spring(0, 7);
     this.near2 = { k: new Spring(1, 6), x: new Spring(.5, 6), y: new Spring(.5, 6) }; // the still picture: how much larger, and around which point
     this.timers = []; this.near = false; this.size();
     new ResizeObserver(() => { this.size(); wake(this); }).observe(this.stage);
@@ -67,21 +72,29 @@ export class Shop {
     if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
   }
 
-  size() { const b = this.stage.getBoundingClientRect(); if (b.width) { this.w = b.width; this.h = b.height; } }
+  size() { const b = this.stage.getBoundingClientRect(); if (b.width) { this.w = b.width; this.h = b.height; } this.room = (this.pins[0]?.el.offsetWidth || 32) + 5; }
 
   async begin() {
+    const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
+    // Phones may take the graphics away from a page in the background. The still picture steps in until they are back.
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.flatten(); });
+    canvas.addEventListener('webglcontextrestored', () => this.furnish(canvas).catch(() => this.flatten()));
     try {
       if (navigator.connection?.saveData) throw new Error('Saving data');
-      const { engine, art, light } = await getParts(), canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
-      this.art = art; this.engine = await engine(canvas, light, { weak: !!globalThis.drawAnyway });
-      canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.engine = null; this.el.classList.remove('real'); this.el.classList.add('plain'); wake(this); });
-      this.engine.print('prints', art.prints()); this.engine.print('notice', art.notice()); this.engine.print('sign', art.sign(this.data.sign)); this.engine.print('card', art.card(this.data.g)); this.engine.print('plate', art.plate(this.data.g !== 'X')); this.score(this.data.points);
-      const c = (getComputedStyle(this.el).getPropertyValue('--field').match(/[\da-f]{2}/gi) || ['ff', 'c7', '2e']).map((x) => linear(parseInt(x, 16) / 255)); this.field = c;
-      this.flat.after(canvas); this.canvas = canvas; await this.engine.warm(this.picture); this.paint(); await new Promise(requestAnimationFrame); this.el.classList.add('real');
-    } catch (e) { this.el.classList.add('plain'); this.why = e; }
+      await this.furnish(canvas);
+    } catch { this.flatten(); }
     // The opening waits until the visitor can see it.
     new IntersectionObserver(([e], me) => { if (e.isIntersecting) { me.disconnect(); this.arrive(); } }, { threshold: .35 }).observe(this.stage);
   }
+
+  /** Gets the real thing ready, and puts it in place of the still picture. */
+  async furnish(canvas) {
+    const { engine, art, light } = await getParts(), e = await engine(canvas, light, { weak: !!globalThis.drawAnyway }), { sign, g, points, r } = this.data;
+    this.art = art; e.print('prints', art.prints()); e.print('notice', art.notice()); e.print('sign', art.sign(sign)); e.print('card', art.card(g)); e.print('plate', art.plate(g !== 'X')); e.print('board', art.board(points, r));
+    this.field = (getComputedStyle(this.el).getPropertyValue('--field').match(/[\da-f]{2}/gi) || ['ff', 'c7', '2e']).map((x) => linear(parseInt(x, 16) / 255));
+    if (!canvas.isConnected) this.flat.after(canvas); await e.warm(this.picture); this.engine = e; this.chalked = `${points}${r}`; this.score(points); this.paint(); await new Promise(requestAnimationFrame); this.el.classList.remove('plain'); this.el.classList.add('real');
+  }
+  flatten() { this.engine = null; this.el.classList.remove('real'); this.el.classList.add('plain'); this.closer(); wake(this); }
 
   /** Sets the lamps swinging. */
   push(v) { if (!calm.matches) this.swing.v += v; }
@@ -96,17 +109,19 @@ export class Shop {
     this.later(620, () => { this.lamp.to(.7, true); }); this.later(690, () => { this.lamp.to(.1, true); }); this.later(800, () => { this.lamp.to(1); }); this.later(900, () => this.drop());
   }
   /** Pins fall into place one after another. At a closed restaurant they wait behind the shutter. */
-  drop() { this.pins.forEach((p, i) => this.later(i * 75, () => p.pop.to(this.shown ?? true ? 1 : 0))); }
+  drop() { this.pins.forEach((p, i) => this.later(i * 75, () => p.pop.to(this.showing))); }
+  /** Pins belong to the shop's own inspection. While it plays another restaurant they stay away. */
+  get showing() { return this.play || this.data === this.own ? 1 : 0; }
 
   // ---- Going places ----------------------------------------------------------------------------------------------------
   /** i: -1 back across the street, 0 inside, 1 and up to a pin. by: what caused it, 'press' or 'scroll'. */
   go(i, by = 'press') {
-    i = clamp(i, -1, this.pins.length); if (i === this.at) return; this.at = i;
+    i = clamp(i, -1, this.pins.length); if (i === this.at) return; if (this.data !== this.own && !this.play) this.become(); this.at = i;
     if (i >= 0 && !this.here) { this.hush(); this.here = true; this.open.to(1); this.el.classList.add('open'); if (this.data.g !== 'X') this.lamp.to(1); this.drop(); }
     this.aim(i < 0 ? this.home : i ? SPOTS[this.pins[i - 1].spot].view : INSIDE);
     if (this.data.g === 'X') this.shut.to(i < 0 ? 1 : 0);
-    this.el.classList.toggle('in', i >= 0); this.el.classList.toggle('at', i > 0); this.pins.forEach((p, j) => p.el.classList.toggle('now', j === i - 1));
-    this.tell(); this.el.dispatchEvent(new CustomEvent('walk', { bubbles: true, detail: { at: i, by } })); wake(this);
+    this.el.classList.toggle('in', i >= 0); this.el.classList.toggle('at', i > 0); this.pins.forEach((p, j) => p.el.classList.toggle('now', j === i - 1)); this.size();
+    this.tell(by); this.el.dispatchEvent(new CustomEvent('walk', { bubbles: true, detail: { at: i, by } })); wake(this);
   }
   aim(v) { for (const k in v) this.cam[k].to(k === 'far' ? Math.log(v.far) : v[k]); this.turn.to(0); this.tilt.to(0); this.push(.05); if (!this.engine) this.closer(); }
 
@@ -119,8 +134,9 @@ export class Shop {
     on('.prev', () => this.go(this.at - 1 < 0 ? 0 : this.at - 1)); on('.next', () => this.go(this.at === n ? 0 : this.at + 1));
     this.el.addEventListener('keydown', (e) => { if (this.at < 0) return; if (e.key === 'Escape') { this.go(-1); b.querySelector('.enter').focus({ preventScroll: true }); } else if (e.key === 'ArrowRight') this.go(this.at === n ? 0 : this.at + 1); else if (e.key === 'ArrowLeft') this.go(Math.max(0, this.at - 1)); });
   }
-  tell() {
-    if (!this.row) return; const inside = this.at >= 0, n = this.pins.length, p = this.pins[this.at - 1], [enter, hint, there] = this.row.children, [title, note] = there.querySelector('p').children;
+  /** Says where you are. Out loud only when you pressed something, not while you read down the page. */
+  tell(by) {
+    if (!this.row) return; this.row.querySelector('p').setAttribute('aria-live', by === 'press' ? 'polite' : 'off'); const inside = this.at >= 0, n = this.pins.length, p = this.pins[this.at - 1], [enter, hint, there] = this.row.children, [title, note] = there.querySelector('p').children;
     enter.hidden = hint.hidden = inside; there.hidden = !inside; there.querySelectorAll('.nav').forEach((x) => { x.hidden = !n; }); there.querySelector('.prev').disabled = this.at < 1; if (!inside) return;
     title.textContent = p ? p.t : n ? `${plural(n, 'thing')} found` : this.el.dataset.none ? 'No details' : 'A clean kitchen'; note.textContent = p ? p.x || `${this.at} of ${n}` : n ? 'Press a pin' : this.el.dataset.none || 'No violations found';
   }
@@ -155,11 +171,11 @@ export class Shop {
   // ---- Becoming another restaurant: the sign and the card turn over, the board counts ------------------------------------
   /** next: { sign, g, points, r }, or nothing to go back to the shop's own. */
   become(next = this.own) {
-    const was = this.data; if (next.sign === was.sign && next.g === was.g && String(next.points) === String(was.points)) return; this.data = next; this.shown = next === this.own; this.el.dataset.g = next.g;
+    const was = this.data; if (next.sign === was.sign && next.g === was.g && String(next.points) === String(was.points)) return; this.data = next; this.el.dataset.g = next.g;
     if (!this.engine) { const f = this.flat, s = f.querySelector('.on-sign span'); if (s) s.textContent = next.sign; const l = f.querySelector('.letter'); if (l) { l.textContent = { X: 'Closed', P: 'Grade pending', N: 'Not graded yet' }[next.g] || next.g; l.className = `letter ${'ABC'.includes(next.g) ? next.g : 'words'}`; } }
     if (next.sign !== was.sign) this.signTurn.to(this.signTurn.goal - 2 * Math.PI); if (next.g !== was.g) this.flip();
     this.score(next.points, was.points); if (!this.play) { this.shut.to(next.g === 'X' ? 1 : 0); this.lamp.to(next.g === 'X' ? 0 : 1); if (this.engine) this.engine.print('plate', this.art.plate(next.g !== 'X')); }
-    if (this.at >= 0 && !this.play) this.go(-1); this.pins.forEach((p) => p.pop.to(this.shown || this.play ? 1 : 0)); wake(this);
+    if (this.at >= 0 && !this.play) this.go(-1); if (this.here) this.pins.forEach((p) => p.pop.to(this.showing)); wake(this);
   }
   /** Turns the card over to the grade in this.data. */
   flip() { this.cardTurn.to(this.cardTurn.goal + 2 * Math.PI); wake(this); }
@@ -174,17 +190,17 @@ export class Shop {
       if (Math.floor(this.signTurn.x / (2 * Math.PI) + .5) !== half[0]) this.engine.print('sign', this.art.sign(this.data.sign)); if (Math.floor(this.cardTurn.x / (2 * Math.PI) + .5) !== half[1]) this.engine.print('card', this.art.card(this.data.g));
       const { points } = this.data; if (points != null) { const n = Math.round(this.count.x); this.chalk(n === parseInt(points, 10) ? points : n); }
     }
-    if (this.near) this.paint(); return busy;
+    if (this.near) this.paint(busy); return busy;
   }
   get view() { const v = {}; for (const k in this.cam) v[k] = this.cam[k].x; v.far = Math.exp(v.far); v.turn += this.turn.x; v.tilt = clamp(v.tilt + this.tilt.x, -3, 62); return v; }
-  get picture() { return { w: Math.round(this.w * detail), h: Math.round(this.h * detail), view: this.view, shift: this.shift.x, field: this.field, open: this.open.x, lamp: this.lamp.x, shut: this.shut.x, sign: this.signTurn.x, card: this.cardTurn.x, swing: this.swing.x * .5 }; }
-  paint() {
-    const { w, h } = this; if (!w) return; const v = this.engine ? this.view : this.home, shift = this.engine ? this.shift.x : 0, { k, x: mx, y: my } = this.near2;
+  get picture() { const d = this.busy ? detail : SHARP; return { w: Math.round(this.w * d), h: Math.round(this.h * d), view: this.view, shift: this.shift.x, field: this.field, open: this.open.x, lamp: this.lamp.x, shut: this.shut.x, sign: this.signTurn.x, card: this.cardTurn.x, swing: this.swing.x * .5 }; }
+  paint(busy = false) {
+    this.busy = busy; const { w, h } = this; if (!w) return; const v = this.engine ? this.view : this.home, shift = this.engine ? this.shift.x : 0, { k, x: mx, y: my } = this.near2;
     if (!this.engine) this.flat.style.transform = k.x === 1 ? '' : `scale(${k.x.toFixed(4)}) translate(${((.5 - mx.x) * 100).toFixed(2)}%,${((.5 - my.x) * 100).toFixed(2)}%)`;
     if (this.engine) this.engine.draw(this.picture);
     // Pins: where their places land in the picture, moved apart where they would cover each other
-    const eye = eyeOf(v), shut = this.open.x < .55 || this.shut.x > .5, size = (this.pins[0]?.el.offsetWidth || 32) + 5;
-    const spots = this.pins.map((p) => { const [x, y] = project(v, SPOTS[p.spot].at, w / h); return this.engine ? [x * w, (y - shift) * h] : [(.5 + (x - mx.x) * k.x) * w, (.5 + (y - my.x) * k.x) * h]; }), seen = spread(spots, size);
+    const eye = eyeOf(v), shut = this.open.x < .55 || this.shut.x > .5;
+    const spots = this.pins.map((p) => { const [x, y] = project(v, SPOTS[p.spot].at, w / h); return this.engine ? [x * w, (y - shift) * h] : [(.5 + (x - mx.x) * k.x) * w, (.5 + (y - my.x) * k.x) * h]; }), seen = spread(spots, this.room);
     this.pins.forEach((p, i) => {
       const [x, y] = seen[i], off = hidden(eye, SPOTS[p.spot].at, shut) || x < 8 || y < 8 || x > w - 8 || y > h - 8; if (off !== p.off) { p.off = off; p.el.classList.toggle('off', off); }
       p.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(p.pop.x * (off ? .4 : 1)).toFixed(3)})`;

@@ -33,8 +33,9 @@ const PAINT = {
 
 /** Paints square number n, or a plain one. Returns its dots, bottom row first. */
 export function pattern(n) {
+  if (!PAINT[n]) { const out = new Uint8Array(SIDE * SIDE * 4).fill(180); for (let i = 3; i < out.length; i += 4) out[i] = 255; return out; }
   const make = () => { const c = document.createElement('canvas'); c.width = c.height = SIDE; return c.getContext('2d', { willReadFrequently: true }); }, colour = make(), shine = make();
-  seed = 7 + n * 101; shine.fillStyle = '#fff'; shine.fillRect(0, 0, SIDE, SIDE); if (PAINT[n]) PAINT[n](colour, shine); else { colour.fillStyle = tone(1); colour.fillRect(0, 0, SIDE, SIDE); }
+  seed = 7 + n * 101; shine.fillStyle = '#fff'; shine.fillRect(0, 0, SIDE, SIDE); PAINT[n](colour, shine);
   const a = colour.getImageData(0, 0, SIDE, SIDE).data, b = shine.getImageData(0, 0, SIDE, SIDE).data, out = new Uint8Array(a.length);
   for (let y = 0; y < SIDE; y++) { const from = (SIDE - 1 - y) * SIDE * 4, to = y * SIDE * 4; for (let i = 0; i < SIDE * 4; i += 4) { out[to + i] = a[from + i]; out[to + i + 1] = a[from + i + 1]; out[to + i + 2] = a[from + i + 2]; out[to + i + 3] = b[from + i]; } }
   return out;

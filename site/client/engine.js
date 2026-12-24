@@ -1,6 +1,6 @@
 // Draws the shop with the visitor's graphics card. The light was worked out beforehand (tools/shop3d.mjs), so a
 // picture is cheap: one model, one light map, and a few parts that move. site/client/shop.js decides what to show.
-import { scene, MATERIALS } from './model.js';
+import { building, MATERIALS } from './model.js';
 import { SIZE, PLACES } from './places.js';
 import { SHEET } from './art.js';
 import { pattern, COVERS, SIDE } from './patterns.js';
@@ -73,14 +73,18 @@ function lens(v, shape, shift = 0) {
     [right[0], up[0], back[0], 0, right[1], up[1], back[1], 0, right[2], up[2], back[2], 0, -dot(right), -dot(up), -dot(back), 1]);
 }
 
-const linear = (hex) => [1, 3, 5].map((i) => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
-export const colour = linear;
-
+// Built and painted once, shared by every shop on the page.
 let model; const painted = [];
-/** The model as the graphics card wants it. Built once, shared by every shop on the page. */
-function mesh() {
-  if (model) return model;
-  const { patches, sun } = scene(), groups = {}, grid = PLACES;
+
+const linear = (hex) => [1, 3, 5].map((i) => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
+
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Does a long job in short pieces, so that scrolling stays smooth meanwhile. */
+async function inPieces(job) { let since = performance.now(); for (;;) { const { done, value } = job.next(); if (done) return value; if (performance.now() - since > 7) { await pause(0); since = performance.now(); } } }
+
+/** The model as the graphics card wants it. */
+function* mesh() {
+  const { patches, sun } = yield* building(), groups = {}, grid = PLACES;
   if (grid.length !== patches.length * 4) throw new Error('The light map belongs to another model. Run tools/shop3d.mjs.');
   let points = 0, corners = 0; for (const p of patches) { points += p.nu * p.nv; corners += (p.nu - 1) * (p.nv - 1) * 6; }
   const pos = new Float32Array(points * 3), normal = new Int8Array(points * 4), light = new Float32Array(points * 2), lie = new Float32Array(points * 2), index = new Uint16Array(corners); let v = 0, k = 0;
@@ -91,9 +95,9 @@ function mesh() {
     const kind = MATERIALS[p.mat].pattern, [cw, ch] = COVERS[kind] || [1, 1], top = p.nrm[1] > .5, along = kind === 5 && p.h > p.w, on = (a, b) => (kind === 2 ? [a * Math.round(p.w / 1.15), top ? b * Math.round(p.h / 1.15) : .4 + b * .1] : along ? [(b * p.h) / cw, (a * p.w) / ch] : [(a * p.w) / cw, (b * p.h) / ch]);
     for (let j = 0; j < p.nv; j++) for (let u = 0; u < p.nu; u++, v++) { lie.set(on(p.us[u], p.vs[j]), v * 2); const q = (j * p.nu + u) * 3; for (let c = 0; c < 3; c++) { pos[v * 3 + c] = p.pos[q + c]; normal[v * 4 + c] = Math.round(p.nrm[q + c] * 127); } normal[v * 4 + 3] = p.mat; light[v * 2] = (x + .5 + p.us[u] * (w - 1)) / SIZE; light[v * 2 + 1] = (y + .5 + p.vs[j] * (h - 1)) / SIZE; }
     for (let j = 0; j < p.nv - 1; j++) for (let u = 0; u < p.nu - 1; u++) { const a = first + j * p.nu + u; index.set([a, a + 1, a + p.nu + 1, a, a + p.nu + 1, a + p.nu], k); k += 6; }
-    g.count = k - g.from;
+    g.count = k - g.from; yield;
   }
-  return (model = { pos, normal, light, lie, index, groups, sun });
+  return { pos, normal, light, lie, index, groups, sun };
 }
 
 /**
@@ -107,13 +111,13 @@ export async function engine(canvas, lightMap, { weak = false } = {}) {
   const later = gl.getExtension('KHR_parallel_shader_compile');
   const start = (fragment) => { const p = gl.createProgram(); for (const [type, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment]]) { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); } gl.linkProgram(p); return p; };
   const programs = [surface(false), surface(true), SHADOW, DEPTH, GLASS].map(start);
-  if (later) while (!gl.isContextLost() && !programs.every((p) => gl.getProgramParameter(p, later.COMPLETION_STATUS_KHR))) await new Promise((r) => setTimeout(r, 16));
+  if (later) while (!gl.isContextLost() && !programs.every((p) => gl.getProgramParameter(p, later.COMPLETION_STATUS_KHR))) await pause(16);
   const [plain, special, shadow, depth, glass] = programs.map((p) => {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || gl.getAttachedShaders(p)?.map((s) => gl.getShaderInfoLog(s)).join('\n') || 'The picture could not be set up');
     const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const n = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[n] = gl.getUniformLocation(p, n); } return { p, u };
   });
 
-  const { pos, normal, light, lie, index, groups, sun } = mesh();
+  const { pos, normal, light, lie, index, groups, sun } = await (model ||= inPieces(mesh()));
   const all = gl.createVertexArray(); gl.bindVertexArray(all);
   [[pos, 3, gl.FLOAT], [normal, 4, gl.BYTE], [light, 2, gl.FLOAT], [lie, 2, gl.FLOAT]].forEach(([data, n, type], i) => { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, type, false, 0, 0); });
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
@@ -127,7 +131,7 @@ export async function engine(canvas, lightMap, { weak = false } = {}) {
   gl.activeTexture(gl.TEXTURE0); const baked = texture(lightMap, false), art = {};
   // Paint the patterns one by one, with a pause after each, so that scrolling stays smooth meanwhile
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, SIDE, SIDE, 10); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-  for (let i = 0; i < 10; i++) { gl.activeTexture(gl.TEXTURE2); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, SIDE, SIDE, 1, gl.RGBA, gl.UNSIGNED_BYTE, painted[i] ||= pattern(i)); await new Promise((r) => setTimeout(r)); }
+  for (let i = 0; i < 10; i++) { gl.activeTexture(gl.TEXTURE2); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, SIDE, SIDE, 1, gl.RGBA, gl.UNSIGNED_BYTE, painted[i] ||= pattern(i)); await pause(0); }
   for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v); if (sharp) gl.texParameterf(gl.TEXTURE_2D_ARRAY, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); gl.activeTexture(gl.TEXTURE0);
   const finish = new Float32Array(192), paint = new Float32Array(192);
   const repaint = (colours = {}) => MATERIALS.forEach((m, i) => { finish.set([m.rough, m.metal, m.pattern, m.glow], i * 4); paint.set([...linear(colours[m.name] || m.color), 1], i * 4); });
@@ -176,7 +180,7 @@ export async function engine(canvas, lightMap, { weak = false } = {}) {
       }];
     },
     /** The first picture takes long, because the graphics driver only now gets to work. So take it in steps, with room for the page between them. */
-    async warm(s) { for (const part of me.parts(s)) { part(); gl.flush(); await new Promise((r) => setTimeout(r, 40)); } },
+    async warm(s) { for (const part of me.parts(s)) { part(); gl.flush(); await pause(40); } },
   };
   return me;
 }

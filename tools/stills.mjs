@@ -30,13 +30,13 @@ export async function photograph(shots, quality = .86) {
 /** The pictures the pages start with. */
 export async function stills(out) {
   const closed = { blank: true, open: 0, lamp: 0 }, shut = { blank: true, open: 1, lamp: 0, shut: 1, g: 'X' }, all = [
-    ['shop-closed.webp', { ...closed, width: 660 }], ['shop-closed-2x.webp', { ...closed, width: 1240 }],
-    ['shop-shut.webp', { ...shut, width: 660 }], ['shop-shut-2x.webp', { ...shut, width: 1240 }],
+    ['shop-closed.webp', { ...closed, width: 820 }], ['shop-closed-2x.webp', { ...closed, width: 1240 }],
+    ['shop-shut.webp', { ...shut, width: 820 }], ['shop-shut-2x.webp', { ...shut, width: 1240 }],
     ['shop-open-2x.webp', { blank: true, width: 1240 }], ['shop-play.webp', { blank: true, view: 'PLAY', width: 1120 }],
   ];
   // The small shops come in four liveries, each with its shutter down and up
   const LIVERY = [{}, { green: '#2c6795', deep: '#143a57', red: '#f0b01f', shade: '#f0b01f', brick: '#9a8f80' }, { green: '#8c3140', deep: '#4e161f', red: '#1d7a5f', shade: '#1d7a5f', brick: '#b98458' }, { green: '#c58a1c', deep: '#6f4a08', red: '#2f6f9f', shade: '#2f6f9f', brick: '#8b4a3a' }];
   LIVERY.forEach((colours, i) => { for (const [name, s] of [['shut', shut], ['open', { blank: true }]]) all.push([`lot-${i + 1}-${name}.webp`, { ...s, colours, view: 'SMALL', width: 520, top: 4.61 }]); });
-  const files = await photograph(all.map((x) => x[1]), .84);
+  const files = await photograph(all.map((x) => x[1]), .82);
   files.forEach((b, i) => { fs.writeFileSync(path.join(out, all[i][0]), b); console.log(`${all[i][0]}: ${(b.length / 1024).toFixed(0)} KB`); });
 }

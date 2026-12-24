@@ -157,7 +157,8 @@ export function placeView(p, { base, codes, today, through, report }) {
   const later = k ? p.h.filter((h) => h[0] > k[0] && (h[4] === 'O' || h[4] === 'Y')) : [];
   const found = k ? `<section class="found"><h2>What the inspector found on ${fmtDate(k[0])}</h2>
 <p>${vs.length ? `${plural(vs.length, 'violation')}, ${crit.length ? `${crit.length === vs.length ? 'all' : crit.length} critical` : 'none critical'}, for a total of ${pts(k[2])}.` : k[2] ? 'The city’s record gives the points, but not what they were for.' : 'No violations were recorded.'}${shutThen ? ' The restaurant was ordered closed that day.' : ''}${later.length && later[0][4] === 'O' ? ` It was allowed to reopen on ${fmtDate(later[0][0])}.` : ''}</p>
-${ordered.length ? `<ul class="vio">${ordered.map((c, i) => violation(c, info(c), base, i)).join('')}</ul>` : ''}</section>` : '';
+${ordered.length ? `<ul class="vio">${ordered.map((c, i) => violation(c, info(c), base, i)).join('')}</ul>` : ''}
+<p class="small">The kitchen in the picture is a drawing, the same for every restaurant. Only the pins, the card and the points are from this record.</p></section>` : '';
 
   const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${base}">Home</a> <a href="${base}${boro.slug}/">${boro.name}</a>${p.zp ? ` <a href="${base}zip/${p.z}/">${esc(area || 'ZIP')} ${p.z}</a>` : ''}</nav>`;
   const g = w[0];

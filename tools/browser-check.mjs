@@ -145,6 +145,13 @@ for (const [device, opts] of [['desktop', { viewport: { width: 1280, height: 900
     await page.waitForFunction((g) => document.querySelector('.home-top .shop').dataset.g === g, tile);
     await page.press('.find input', 'Escape');
     await page.waitForFunction(() => document.querySelector('.home-top .shop').dataset.g === 'A');
+    // Stepping inside while it plays somebody else: it is itself again, and you stay inside.
+    await page.fill('.find input', first.name.slice(0, 6));
+    await page.waitForSelector('.find .sug:not([hidden]) li .tile');
+    await page.evaluate(() => document.querySelector('.home-top .enter').click());
+    await page.waitForTimeout(600);
+    assert.ok(await page.$('.home-top .shop.in'), 'thrown out again');
+    assert.equal(await page.$eval('.home-top .shop', (s) => s.dataset.g), 'A');
   });
   await step(`${device}: the kitchen follows as you read what was found`, async () => {
     const many = await page.evaluate(async (u) => { for (let s = 0; s < 80; s++) { const d = await (await fetch(`${u}data/r/${s}.json`)).json(); const r = Object.values(d).find((x) => x.pg && x.k && x.w[0] !== 'X' && x.h.find((h) => h[0] === x.k[0])?.[5].length > 4); if (r) return `r/${r.u}-${r.i}/`; } return null; }, url);
@@ -164,6 +171,9 @@ for (const [device, opts] of [['desktop', { viewport: { width: 1280, height: 900
   });
   await step(`${device}: the card in the explainer follows the city's rules`, async () => {
     await go('');
+    await page.$eval('.try .stage', (s) => s.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForSelector('.try .shop.real.open', { timeout: 20000 });
+    await page.waitForFunction(() => [...document.querySelectorAll('.try .pin')].every((p) => p.getBoundingClientRect().width > 30 && Number(getComputedStyle(p).opacity) > 0.9));
     const set = async (visit, points) => {
       await page.check(`.try input[value=${visit}]`, { force: true });
       await page.$$eval('.try .pin', (pins, left) => { for (const p of pins) { const n = Number(p.dataset.p), want = n <= left; if (want) left -= n; if ((p.getAttribute('aria-pressed') === 'true') !== want) p.click(); } }, points);
@@ -212,6 +222,19 @@ await step('without JavaScript the records are still readable', async () => {
   assert.ok(await plain.$('.verdict') && await plain.$('.vio, .visits'));
   assert.equal(await plain.$eval('.shop .pin', (p) => getComputedStyle(p).opacity), '1', 'the pins stand in the still picture');
   assert.equal(await plain.$eval('.shop .pin', (p) => p.getAttribute('href')), '#f1');
+});
+await step('when the device takes the graphics away, the still picture steps in until they are back', async () => {
+  const tab = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  await tab.addInitScript(() => { globalThis.drawAnyway = true; const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (...a) { const c = f.apply(this, a); if (a[0] === 'webgl2') globalThis.cut ||= c.getExtension('WEBGL_lose_context'); return c; }; });
+  await tab.goto(url);
+  await tab.waitForSelector('.home-top .shop.real.open', { timeout: 20000 });
+  await tab.click('.home-top .enter');
+  await tab.evaluate(() => cut.loseContext());
+  await tab.waitForSelector('.home-top .shop.plain.in');
+  assert.equal(await tab.$eval('.home-top .flat', (f) => getComputedStyle(f).visibility), 'visible');
+  await tab.waitForTimeout(300);
+  await tab.evaluate(() => cut.restoreContext());
+  await tab.waitForSelector('.home-top .shop.real.in:not(.plain)', { timeout: 20000 });
 });
 await step('without 3D graphics the still picture does the same job', async () => {
   const flat = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();

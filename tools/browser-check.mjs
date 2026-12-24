@@ -225,11 +225,11 @@ await step('without JavaScript the records are still readable', async () => {
 });
 await step('when the device takes the graphics away, the still picture steps in until they are back', async () => {
   const tab = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
-  await tab.addInitScript(() => { globalThis.drawAnyway = true; const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (...a) { const c = f.apply(this, a); if (a[0] === 'webgl2') globalThis.cut ||= c.getExtension('WEBGL_lose_context'); return c; }; });
+  await tab.addInitScript('globalThis.drawAnyway = true');
   await tab.goto(url);
   await tab.waitForSelector('.home-top .shop.real.open', { timeout: 20000 });
   await tab.click('.home-top .enter');
-  await tab.evaluate(() => cut.loseContext());
+  await tab.evaluate(() => { globalThis.cut = document.querySelector('.home-top canvas').getContext('webgl2').getExtension('WEBGL_lose_context'); cut.loseContext(); });
   await tab.waitForSelector('.home-top .shop.plain.in');
   assert.equal(await tab.$eval('.home-top .flat', (f) => getComputedStyle(f).visibility), 'visible');
   await tab.waitForTimeout(300);

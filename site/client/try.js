@@ -9,6 +9,7 @@ for (const box of document.querySelectorAll('[data-try]')) {
   const pick = box.querySelector('.pick'), steps = box.querySelector('.stairs'), flag = steps.querySelector('.flag'), says = box.querySelector('.says'), pins = [...box.querySelectorAll('.pin')];
   const shop = shopOf(box.querySelector('.shop')), { later } = box.dataset;
   const OLD = 'A'; // the card left over from the round before
+  let note;
 
   const outcome = (first, n) => {
     const r = range(n);
@@ -29,9 +30,11 @@ for (const box of document.querySelectorAll('[data-try]')) {
 
   for (const pin of pins) pin.addEventListener('click', () => {
     const on = pin.getAttribute('aria-pressed') !== 'true'; pin.setAttribute('aria-pressed', String(on)); draw();
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const plus = document.createElement('b'), at = pin.style.transform.replace(/ ?scale\([^)]*\)/, ''); plus.className = 'plus'; plus.setAttribute('aria-hidden', 'true'); plus.textContent = `${on ? '+' : '−'}${pin.dataset.p}`; shop.stage.append(plus);
-    plus.animate([{ transform: `${at} translate(-50%,-90%) scale(.5)`, opacity: 0 }, { transform: `${at} translate(-50%,-190%) scale(1.1)`, opacity: 1, offset: .3 }, { transform: `${at} translate(-50%,-210%) scale(1)`, opacity: 1, offset: .7 }, { transform: `${at} translate(-50%,-290%) scale(.9)`, opacity: 0 }], { duration: 1050, easing: 'ease-out' }).finished.finally(() => plus.remove());
+    // What was written down, next to the pin for a moment
+    note?.remove(); const it = note = document.createElement('p'); it.className = 'noted'; it.setAttribute('aria-hidden', 'true'); it.innerHTML = `<b>${on ? '+' : '−'}${pin.dataset.p}</b> ${pin.getAttribute('aria-label')}`; shop.stage.append(it);
+    const at = pin.getBoundingClientRect(), all = shop.stage.getBoundingClientRect(); it.style.left = `${Math.min(Math.max(8, at.left - all.left + at.width / 2 - it.offsetWidth / 2), all.width - it.offsetWidth - 8)}px`; it.style.top = `${at.top - all.top - it.offsetHeight - 12}px`;
+    const gone = () => it.remove(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(gone, 1900);
+    else it.animate([{ transform: 'translateY(16px) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1, offset: .12 }, { transform: 'none', opacity: 1, offset: .86 }, { transform: 'translateY(-10px)', opacity: 0 }], { duration: 1900, easing: 'ease-out' }).finished.then(gone, gone);
   });
   pick.hidden = false; box.querySelector('.lead2').hidden = false; box.classList.add('live');
   pick.addEventListener('change', draw); draw();

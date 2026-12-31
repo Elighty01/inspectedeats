@@ -1,9 +1,9 @@
 {
  "from": "2026-11-23",
  "to": "2026-11-29",
- "visits": 350,
- "first": 232,
- "firstA": 145,
+ "visits": 351,
+ "first": 233,
+ "firstA": 146,
  "pests": {
   "rats": 15,
   "mice": 54,
@@ -235,5 +235,6 @@
    ],
    "shut": false
   }
- ]
+ ],
+ "final": true
 }

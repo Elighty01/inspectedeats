@@ -1,0 +1,293 @@
+{
+ "from": "2026-12-21",
+ "to": "2026-12-27",
+ "visits": 344,
+ "first": 140,
+ "firstA": 85,
+ "pests": {
+  "rats": 17,
+  "mice": 65,
+  "roaches": 23,
+  "flies": 54
+ },
+ "closures": [
+  {
+   "id": 50032794,
+   "name": "Hama",
+   "addr": "11 West 51st Street",
+   "boro": 0,
+   "zip": "10019",
+   "d": "2026-12-23",
+   "s": 67,
+   "found": [
+    "Roaches",
+    "Cold food too warm",
+    "Raw food without a warning",
+    "Bare hands on food",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment"
+   ],
+   "re": ""
+  },
+  {
+   "id": 50181562,
+   "name": "Estelle's/Gansevoort Rooftop/Saishin",
+   "addr": "18 9th Avenue",
+   "boro": 0,
+   "zip": "10014",
+   "d": "2026-12-23",
+   "s": 61,
+   "found": [
+    "Mice",
+    "Flies",
+    "Contaminated food",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dishwashing not done properly"
+   ],
+   "re": ""
+  },
+  {
+   "id": 50150308,
+   "name": "Mikado",
+   "addr": "800 Lexington Ave",
+   "boro": 0,
+   "zip": "10065",
+   "d": "2026-12-23",
+   "s": 56,
+   "found": [
+    "Rats",
+    "Hot food too cool",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dishwashing not done properly",
+    "No pest control contract",
+    "Utensils stored badly",
+    "Food thawed the wrong way"
+   ],
+   "re": ""
+  }
+ ],
+ "top": [
+  {
+   "id": 50149356,
+   "name": "Tenten",
+   "addr": "119 Baxter Street",
+   "boro": 0,
+   "zip": "10013",
+   "d": "2026-12-23",
+   "s": 80,
+   "found": [
+    "Flies",
+    "Contaminated food",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "No pest control contract",
+    "Pesticide used improperly",
+    "Worn food surface",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50163158,
+   "name": "Shanai Restaurant & Party Hall",
+   "addr": "37-43 74th Street",
+   "boro": 3,
+   "zip": "11372",
+   "d": "2026-12-22",
+   "s": 70,
+   "found": [
+    "Mice",
+    "Contaminated food",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Hand-washing sink problem",
+    "Conditions that attract pests",
+    "Dirty wiping cloths",
+    "Food thawed the wrong way",
+    "Worn food surface",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50032794,
+   "name": "Hama",
+   "addr": "11 West 51st Street",
+   "boro": 0,
+   "zip": "10019",
+   "d": "2026-12-23",
+   "s": 67,
+   "found": [
+    "Roaches",
+    "Cold food too warm",
+    "Raw food without a warning",
+    "Bare hands on food",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dirty or hard-to-clean equipment"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50108668,
+   "name": "Mad for Chicken",
+   "addr": "71-37 Austin Street",
+   "boro": 3,
+   "zip": "11375",
+   "d": "2026-12-22",
+   "s": 67,
+   "found": [
+    "Flies",
+    "Contaminated food",
+    "Cold food too warm",
+    "Bare hands on food",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dishwashing not done properly",
+    "Dirty wiping cloths",
+    "Worn food surface"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50145879,
+   "name": "Aged",
+   "addr": "107-02 70th Road",
+   "boro": 3,
+   "zip": "11375",
+   "d": "2026-12-21",
+   "s": 61,
+   "found": [
+    "Rats",
+    "Roaches",
+    "Cold food too warm",
+    "Food cooled too slowly",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Utensils stored badly",
+    "No certified food safety supervisor"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50181562,
+   "name": "Estelle's/Gansevoort Rooftop/Saishin",
+   "addr": "18 9th Avenue",
+   "boro": 0,
+   "zip": "10014",
+   "d": "2026-12-23",
+   "s": 61,
+   "found": [
+    "Mice",
+    "Flies",
+    "Contaminated food",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dishwashing not done properly"
+   ],
+   "shut": true
+  },
+  {
+   "id": 50150308,
+   "name": "Mikado",
+   "addr": "800 Lexington Ave",
+   "boro": 0,
+   "zip": "10065",
+   "d": "2026-12-23",
+   "s": 56,
+   "found": [
+    "Rats",
+    "Hot food too cool",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Dishwashing not done properly",
+    "No pest control contract",
+    "Utensils stored badly",
+    "Food thawed the wrong way"
+   ],
+   "shut": true
+  },
+  {
+   "id": 41456771,
+   "name": "Taqueria Coatzingo",
+   "addr": "76-05 Roosevelt Avenue",
+   "boro": 3,
+   "zip": "11372",
+   "d": "2026-12-21",
+   "s": 53,
+   "found": [
+    "Rats",
+    "Roaches",
+    "Contaminated food",
+    "Cold food too warm",
+    "Hot food too cool",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Poor personal hygiene"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50173775,
+   "name": "Lin & Daughters",
+   "addr": "55 West 26th Street",
+   "boro": 0,
+   "zip": "10010",
+   "d": "2026-12-23",
+   "s": 51,
+   "found": [
+    "Cold food too warm",
+    "Hot food too cool",
+    "Hand-washing sink problem",
+    "Unclean food surfaces",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "No food thermometer",
+    "Poor lighting",
+    "No fridge thermometer",
+    "Single-use items misused"
+   ],
+   "shut": false
+  },
+  {
+   "id": 50036930,
+   "name": "Reina de la Nube",
+   "addr": "922A 4th Avenue",
+   "boro": 2,
+   "zip": "11232",
+   "d": "2026-12-22",
+   "s": 50,
+   "found": [
+    "Sewage system problem",
+    "Rats",
+    "Hand-washing sink problem",
+    "Food left unprotected",
+    "Unclean food surfaces",
+    "Conditions that attract pests",
+    "Plumbing or drainage problem",
+    "Dirty or hard-to-clean equipment",
+    "Poor ventilation"
+   ],
+   "shut": false
+  }
+ ]
+}

@@ -14,7 +14,7 @@
   {
    "id": 50102047,
    "name": "Momo's Mediterranean Grill",
-   "addr": "25 101st Avenue",
+   "addr": "25 101st Ave",
    "boro": 2,
    "zip": "11208",
    "d": "2026-12-04",
@@ -296,7 +296,7 @@
   {
    "id": 50102047,
    "name": "Momo's Mediterranean Grill",
-   "addr": "25 101st Avenue",
+   "addr": "25 101st Ave",
    "boro": 2,
    "zip": "11208",
    "d": "2026-12-04",
